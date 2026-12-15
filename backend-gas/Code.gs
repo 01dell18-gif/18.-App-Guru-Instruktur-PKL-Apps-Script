@@ -111,10 +111,12 @@ function dispatchAction_(action, payload, auth) {
       return {
         ok: true,
         service: "SIM-Nilai PKL SMK (GAS)",
-        version: "2.0",
+        version: "2.2",
         timestamp: nowIso_(),
         spreadsheetId: APP_CONFIG.SPREADSHEET_ID
       };
+    case "batch":
+      return handleBatchCalls_(payload, auth);
     case "setupDatabase":
       requireAdmin_(auth.token);
       return withScriptLock_(function () { return setupSheets(); });
@@ -360,4 +362,44 @@ function dispatchAction_(action, payload, auth) {
     default:
       throw makeHttpError_(404, "Action API tidak dikenal: " + action);
   }
+}
+
+function handleBatchCalls_(payload, auth) {
+  var calls = payload && payload.calls;
+  if (!Array.isArray(calls) || calls.length === 0) {
+    throw makeHttpError_(400, "Parameter batch 'calls' harus berupa array minimal 1 aksi.");
+  }
+  if (calls.length > 6) {
+    throw makeHttpError_(400, "Maksimal 6 aksi dalam satu panggilan batch.");
+  }
+  for (var v = 0; v < calls.length; v++) {
+    var checkAct = strTrim_(calls[v] && calls[v].action);
+    if (!checkAct) throw makeHttpError_(400, "Setiap item batch wajib memiliki properti 'action'.");
+    if (checkAct === "batch") throw makeHttpError_(400, "Nested batch tidak diperbolehkan.");
+  }
+  var results = [];
+  for (var i = 0; i < calls.length; i++) {
+    var item = calls[i] || {};
+    var subAction = strTrim_(item.action);
+    var subPayload = (item.payload && typeof item.payload === "object") ? item.payload : {};
+    try {
+      var resData = dispatchAction_(subAction, subPayload, auth);
+      results.push({
+        id: item.id || String(i),
+        action: subAction,
+        ok: true,
+        status: 200,
+        data: resData
+      });
+    } catch (err) {
+      results.push({
+        id: item.id || String(i),
+        action: subAction,
+        ok: false,
+        status: err.httpStatus || 500,
+        error: err.message || "Terjadi kesalahan pada sub-aksi batch."
+      });
+    }
+  }
+  return { results: results, count: results.length };
 }

@@ -18,23 +18,24 @@
     return;
   }
 
-  root.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat Portal Instruktur DUDI...</div></div>';
+  root.innerHTML = SIM.skeletonHtml("cards");
 
   var pubInfo;
   try {
-    pubInfo = await SIM.apiCall("dudiInfo", { accessToken: slug }, { noAuth: true, skipAuthRedirect: true });
+    pubInfo = await SIM.apiQuery("dudiInfo", { accessToken: slug }, null, { noAuth: true, skipAuthRedirect: true });
   } catch (e) {
     root.innerHTML = '<div style="max-width:500px;margin:48px auto;padding:16px"><div class="card"><div class="alert alert-danger mb-3">' + SIM.escapeHtml(e.message) + '</div><a href="index.html" class="btn btn-outline btn-sm">← Kembali ke Beranda</a></div></div>';
     return;
   }
 
-  async function tryLoadStudents() {
+  async function tryLoadStudents(forceRefresh) {
     var tok = SIM.Auth.getDudiToken();
     if (!tok) return renderPinGate();
-    root.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat daftar murid PKL...</div></div>';
+    root.innerHTML = SIM.skeletonHtml("dashboard");
     try {
-      var data = await SIM.apiCall("dudiStudents", { accessToken: slug }, { portalType: "DUDI", skipAuthRedirect: true });
-      renderDashboard(data);
+      await SIM.apiQuery("dudiStudents", { accessToken: slug }, function (data) {
+        renderDashboard(data);
+      }, { portalType: "DUDI", skipAuthRedirect: true, revalidate: forceRefresh !== false });
     } catch (e) {
       SIM.Auth.clearDudi();
       renderPinGate(e.message);
@@ -42,6 +43,7 @@
   }
 
   function renderPinGate(errMsg) {
+    SIM.renderMobileBottomNav([]);
     var du = pubInfo.dudi;
     var sch = pubInfo.school;
     root.innerHTML =
@@ -87,7 +89,7 @@
     var du = data.dudi;
     var sch = data.school;
     root.innerHTML =
-      '<div style="max-width:920px;margin:0 auto;padding:18px 14px 48px">' +
+      '<div class="mobile-safe-page morph-enter" style="max-width:920px;margin:0 auto;padding:18px 14px 48px">' +
         '<div class="hero-banner mb-4">' +
           '<div class="flex flex-wrap items-center justify-between gap-3">' +
             '<div class="flex items-center gap-3">' +
@@ -126,7 +128,13 @@
             }).join("") + '</div>') +
       '</div>';
 
-    document.getElementById("btn-dudi-out").onclick = function () { SIM.Auth.clearDudi(); renderPinGate(); };
+    document.getElementById("btn-dudi-out").onclick = function () { SIM.Auth.clearDudi(); SIM.invalidateQueryCache(); renderPinGate(); };
+    SIM.renderMobileBottomNav([
+      { id: "students", ico: "👥", label: "Murid", active: true, onClick: function () { window.scrollTo({ top: 0, behavior: "smooth" }); } },
+      { id: "refresh", ico: "🔄", label: "Segarkan", onClick: function () { SIM.invalidateQueryCache("dudiStudents"); tryLoadStudents(true); } },
+      { id: "guide", ico: "📖", label: "Panduan", href: "guide.html" },
+      { id: "logout", ico: "🚪", label: "Keluar", onClick: function () { SIM.Auth.clearDudi(); SIM.invalidateQueryCache(); renderPinGate(); } }
+    ]);
   }
 
   tryLoadStudents();

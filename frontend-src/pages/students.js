@@ -1,6 +1,6 @@
 /* Halaman Murid & Penempatan — students.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "students", title: "Murid & Penempatan" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "students", title: "Murid & Penempatan", skeleton: "table" });
   if (!shell) return;
 
   var state = {
@@ -14,11 +14,13 @@
   };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat daftar murid bimbingan...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("table");
     try {
-      state.data = await SIM.apiCall("listStudents", { teacherId: state.teacherId });
-      state.selectedIds = {};
-      render();
+      await SIM.apiQuery("listStudents", { teacherId: state.teacherId }, function (d) {
+        state.data = d;
+        state.selectedIds = {};
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

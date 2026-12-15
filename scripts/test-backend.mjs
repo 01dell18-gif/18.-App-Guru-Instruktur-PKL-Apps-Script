@@ -16,9 +16,11 @@ const ROOT = path.resolve(__dirname, "..");
 // ============================================================================
 // 1. Mock GAS Runtime (SpreadsheetApp, DriveApp, Utilities, Properties, Cache, Lock)
 // ============================================================================
+let sheetGetValuesCalls = 0;
 class MockRange {
   constructor(sheet, r, c, nr, nc) { this.sheet = sheet; this.r = r; this.c = c; this.nr = nr; this.nc = nc; }
   getValues() {
+    sheetGetValuesCalls++;
     const out = [];
     for (let i = 0; i < this.nr; i++) {
       const row = this.sheet.grid[this.r - 1 + i] || [];
@@ -143,7 +145,17 @@ const sandbox = {
   CacheService: {
     getScriptCache: () => ({
       get: (k) => cacheStore.get(k) ?? null,
+      getAll: (keys) => {
+        const out = {};
+        for (const k of (keys || [])) {
+          if (cacheStore.has(k)) out[k] = cacheStore.get(k);
+        }
+        return out;
+      },
       put: (k, v) => cacheStore.set(k, String(v)),
+      putAll: (map) => {
+        for (const [k, v] of Object.entries(map || {})) cacheStore.set(k, String(v));
+      },
       remove: (k) => cacheStore.delete(k)
     })
   },
@@ -430,6 +442,76 @@ test("11. Seluruh <script> inline valid, tidak ada link internal rusak, & bebas 
       assert.ok(htmlSet.has(h[1]), `${f} has broken internal link: ${h[1]}`);
     }
   }
+});
+
+test("12. Versioned CacheService Hit & Automatic Version-Bump Write Invalidation", () => {
+  // Cold cache population
+  cacheStore.clear();
+  const cold = callApi("getPublicBranding", {});
+  assert.equal(cold.ok, true);
+  assert.ok(cacheStore.size >= 2, "CacheService wajib menyimpan versi + chunk SystemSettings");
+
+  // Warm hit Across Execution: executeActionSafe_ clears DB_CACHE_, so CacheService must avoid Spreadsheet read!
+  const beforeReads = sheetGetValuesCalls;
+  const warm = callApi("getPublicBranding", {});
+  assert.equal(warm.ok, true);
+  assert.equal(warm.data.schoolName, cold.data.schoolName);
+  assert.equal(sheetGetValuesCalls, beforeReads, "Warm CacheService hit tidak boleh memanggil getValues() ke Spreadsheet!");
+
+  // Write invalidation via Admin updateSystemSettings
+  const reAdmin = callApi("login", { identifier: "admin@smk.sch.id", password: "AdminPKL#2026" }).data.token;
+  const verBefore = cacheStore.get("simv2_ver_SystemSettings") || "1";
+  const upd = callApi("adminUpdateSystemSettings", { schoolName: cold.data.schoolName, cityName: "Semarapura" }, { token: reAdmin });
+  assert.equal(upd.ok, true);
+  const verAfter = cacheStore.get("simv2_ver_SystemSettings");
+  assert.notEqual(verAfter, verBefore, "Mutasi wajib menaikkan versi cache sheet!");
+
+  const freshAfterWrite = callApi("getPublicBranding", {});
+  assert.equal(freshAfterWrite.ok, true);
+  assert.equal(freshAfterWrite.data.cityName, "Semarapura");
+});
+
+test("13. API batch (<=6 aksi), tolak nested batch 400, & integritas docs/ + mobile bottom nav / morph / apiQuery", () => {
+  const reAdmin = callApi("login", { identifier: "admin@smk.sch.id", password: "AdminPKL#2026" }).data.token;
+  const bat = callApi("batch", {
+    calls: [
+      { id: "p", action: "ping", payload: {} },
+      { id: "b", action: "getPublicBranding", payload: {} },
+      { id: "s", action: "adminGetSystemSettings", payload: {} }
+    ]
+  }, { token: reAdmin });
+  assert.equal(bat.ok, true);
+  assert.equal(bat.data.count, 3);
+  assert.equal(bat.data.results[0].data.version, "2.2");
+  assert.equal(bat.data.results[1].data.cityName, "Semarapura");
+  assert.equal(bat.data.results[2].ok, true);
+
+  // Nested batch wajib ditolak 400
+  const nested = callApi("batch", {
+    calls: [{ id: "bad", action: "batch", payload: { calls: [] } }]
+  }, { token: reAdmin });
+  assert.equal(nested.ok, false);
+  assert.equal(nested.status, 400);
+
+  // Too many calls (>6) wajib ditolak 400
+  const over = callApi("batch", {
+    calls: [1, 2, 3, 4, 5, 6, 7].map((i) => ({ action: "ping", id: String(i) }))
+  }, { token: reAdmin });
+  assert.equal(over.ok, false);
+  assert.equal(over.status, 400);
+
+  // Cek docs/ 27 file + .nojekyll + root index.html + fitur UI v2.2
+  const docsDir = path.join(ROOT, "docs");
+  const docsFiles = fs.readdirSync(docsDir).filter((f) => f.endsWith(".html")).sort();
+  assert.equal(docsFiles.length, 27);
+  assert.equal(fs.existsSync(path.join(docsDir, ".nojekyll")), true);
+  assert.equal(fs.existsSync(path.join(ROOT, "index.html")), true);
+
+  const dashHtml = fs.readFileSync(path.join(docsDir, "dashboard.html"), "utf8");
+  assert.ok(dashHtml.includes(".mobile-bottom-nav"), "CSS mobile-bottom-nav harus ada di build");
+  assert.ok(dashHtml.includes(".morph-loader"), "CSS morph-loader harus ada di build");
+  assert.ok(dashHtml.includes("apiQuery"), "Client SWR apiQuery harus ada di build");
+  assert.ok(dashHtml.includes("border: 1.5px solid var(--input-border)"), "Invarian border input 1.5px wajib terjaga");
 });
 
 console.log(`\nALL ${passed} INTEGRATION & SECURITY TESTS PASSED!\n`);

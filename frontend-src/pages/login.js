@@ -20,7 +20,7 @@
     root.innerHTML =
       '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px">' +
         '<div style="width:100%;max-width:440px">' +
-          '<div class="card" style="padding:28px 26px;box-shadow:0 16px 40px rgba(7,89,133,0.12)">' +
+          '<div class="card morph-enter" style="padding:28px 26px">' +
             '<div style="text-align:center;margin-bottom:22px">' +
               '<div style="width:64px;height:64px;margin:0 auto 12px;border-radius:16px;background:#f8fbfe;border:1.5px solid #bae6fd;padding:6px;display:flex;align-items:center;justify-content:center">' +
                 SIM.renderBrandLogo(s.logoUrl, 50) +

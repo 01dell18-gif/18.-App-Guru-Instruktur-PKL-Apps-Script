@@ -1,16 +1,18 @@
 /* Halaman Master Database Murid — db-students.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "db-students", title: "Master Data Murid", requireAdmin: true });
+  var shell = await SIM.TeacherShell.mount({ activePage: "db-students", title: "Master Data Murid", requireAdmin: true, skeleton: "table" });
   if (!shell) return;
 
   var state = { q: "", teacherId: "", selected: {}, data: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat Master Database Murid...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("table");
     try {
-      state.data = await SIM.apiCall("adminListMasterStudents", { q: state.q, teacherId: state.teacherId });
-      state.selected = {};
-      render();
+      await SIM.apiQuery("adminListMasterStudents", { q: state.q, teacherId: state.teacherId }, function (d) {
+        state.data = d;
+        state.selected = {};
+        render();
+      });
     } catch (e) { shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>'; }
   }
 

@@ -22,10 +22,12 @@
   });
 
   async function load() {
-    root.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat instrumen observasi 0/1...</div></div>';
+    if (!state.data) root.innerHTML = SIM.skeletonHtml("detail");
     try {
-      state.data = await SIM.apiCall("dudiPlacementDetail", { accessToken: slug, placementId: placementId }, { portalType: "DUDI", skipAuthRedirect: true });
-      render();
+      await SIM.apiQuery("dudiPlacementDetail", { accessToken: slug, placementId: placementId }, function (d) {
+        state.data = d;
+        render();
+      }, { portalType: "DUDI", skipAuthRedirect: true });
     } catch (e) {
       if (e.status === 401) { SIM.Auth.clearDudi(); window.location.href = "portal-dudi.html?token=" + encodeURIComponent(slug); return; }
       root.innerHTML = '<div style="max-width:600px;margin:32px auto;padding:16px"><div class="alert alert-danger mb-3">' + SIM.escapeHtml(e.message) + '</div><a href="portal-dudi.html?token=' + encodeURIComponent(slug) + '" class="btn btn-outline btn-sm">← Kembali</a></div>';
@@ -58,7 +60,7 @@
       : null;
 
     root.innerHTML =
-      '<div style="max-width:920px;margin:0 auto;padding:16px 14px 56px">' +
+      '<div class="mobile-safe-page morph-enter" style="max-width:920px;margin:0 auto;padding:16px 14px 56px">' +
         '<div class="mb-3"><a href="portal-dudi.html?token=' + encodeURIComponent(slug) + '" class="btn btn-outline btn-sm">← Daftar Murid (' + SIM.escapeHtml(d.dudi.name) + ')</a></div>' +
 
         (locked ? '<div class="alert alert-success mb-4">🔒 Rapor murid ini sudah difinalisasi oleh Guru Pembimbing. Mode baca saja.</div>' : '') +
@@ -125,7 +127,7 @@
               '<button type="button" class="btn btn-primary btn-lg btn-block" id="btn-d-save" ' + (locked ? "disabled" : "") + '>💾 Simpan Nilai Penugasan #' + state.activeTaskNo + '</button>' +
             '</div>') +
 
-        '<div class="card">' +
+        '<div class="card" id="card-dudi-final-note">' +
           '<h2 class="text-lg mb-2">Catatan Akhir Instruktur DUDI (Terisolasi Rotasi ' + d.placement.rotationOrder + ')</h2>' +
           '<p class="text-xs text-muted mb-3">Catatan ini khusus untuk penempatan di <strong>' + SIM.escapeHtml(d.dudi.name) + '</strong> dan akan digabungkan rapi pada Daftar Nilai Akhir PKL murid.</p>' +
           '<div class="field-group"><textarea id="da-final-note" rows="3" placeholder="Tuliskan evaluasi sikap kerja, kedisiplinan, dan saran pengembangan murid selama PKL di perusahaan Anda..." ' + (locked ? "disabled" : "") + '>' + SIM.escapeHtml(d.placement.instructorNote) + '</textarea></div>' +
@@ -197,6 +199,26 @@
         load();
       } catch (e) { SIM.toast(e.message, "error"); b.disabled = false; }
     };
+
+    var navItems = [
+      { id: "back", ico: "👥", label: "Daftar", href: "portal-dudi.html?token=" + encodeURIComponent(slug) }
+    ];
+    if (!locked && bAll1) {
+      navItems.push({ id: "all1", ico: "✔", label: "Semua Ya", onClick: function () { bAll1.click(); } });
+    }
+    if (!locked && bSave) {
+      navItems.push({ id: "save", ico: "💾", label: "Simpan Nilai", cta: true, onClick: function () { bSave.click(); } });
+    }
+    navItems.push({
+      id: "note",
+      ico: "📝",
+      label: "Catatan",
+      onClick: function () {
+        var card = document.getElementById("card-dudi-final-note");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    SIM.renderMobileBottomNav(navItems);
   }
 
   load();

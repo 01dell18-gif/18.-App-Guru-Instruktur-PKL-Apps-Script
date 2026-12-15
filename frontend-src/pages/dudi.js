@@ -1,16 +1,18 @@
 /* Halaman Mitra DUDI & Portal Instruktur — dudi.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "dudi", title: "Mitra DUDI & Portal" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "dudi", title: "Mitra DUDI & Portal", skeleton: "table" });
   if (!shell) return;
 
   var state = { q: "", teacherId: "", selectedIds: {}, data: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat data Mitra DUDI...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("table");
     try {
-      state.data = await SIM.apiCall("listDudis", { teacherId: state.teacherId });
-      state.selectedIds = {};
-      render();
+      await SIM.apiQuery("listDudis", { teacherId: state.teacherId }, function (d) {
+        state.data = d;
+        state.selectedIds = {};
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

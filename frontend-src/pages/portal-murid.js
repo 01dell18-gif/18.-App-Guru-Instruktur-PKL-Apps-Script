@@ -11,14 +11,17 @@
       var pub = SIM.Auth.getCachedSchool() || { schoolName: SIM.CONFIG.DEFAULT_SCHOOL_NAME, logoUrl: SIM.CONFIG.DEFAULT_LOGO_URL };
       renderLogin(pub);
       try {
-        pub = await SIM.apiCall("getPublicBranding", {}, { noAuth: true, silent: true, timeoutMs: 15000 });
-        SIM.Auth.setSession(null, null, pub);
-        renderLogin(pub);
+        await SIM.apiQuery("getPublicBranding", {}, function (p) {
+          pub = p;
+          SIM.Auth.setSession(null, null, pub);
+          renderLogin(pub);
+        }, { noAuth: true, silent: true, timeoutMs: 15000 });
       } catch (e) {}
     }
   }
 
   function renderLogin(school, errMsg) {
+    SIM.renderMobileBottomNav([]);
     root.innerHTML =
       '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px">' +
         '<div style="width:100%;max-width:430px">' +
@@ -63,10 +66,12 @@
   }
 
   async function loadPortal() {
-    root.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat Portal Murid PKL...</div></div>';
+    if (!state.data) root.innerHTML = SIM.skeletonHtml("dashboard");
     try {
-      state.data = await SIM.apiCall("studentMe", {}, { portalType: "STUDENT", skipAuthRedirect: true });
-      renderPortal();
+      await SIM.apiQuery("studentMe", {}, function (d) {
+        state.data = d;
+        renderPortal();
+      }, { portalType: "STUDENT", skipAuthRedirect: true });
     } catch (e) {
       SIM.Auth.clearStudent();
       renderLogin(SIM.Auth.getCachedSchool() || {}, e.message);
@@ -76,8 +81,10 @@
   function renderPortal() {
     var d = state.data;
     var s = d.student;
+    var reviewedCount = (d.submissions || []).filter(function (x) { return x.status === "REVIEWED"; }).length;
+    var remainingTasks = Math.max(0, 4 - reviewedCount);
     root.innerHTML =
-      '<div style="max-width:1060px;margin:0 auto;padding:18px 14px 56px">' +
+      '<div class="mobile-safe-page morph-enter" style="max-width:1060px;margin:0 auto;padding:18px 14px 56px">' +
         '<div class="hero-banner mb-4">' +
           '<div class="flex flex-wrap items-center justify-between gap-3">' +
             '<div class="flex items-center gap-3">' +
@@ -108,10 +115,21 @@
         '<div id="stu-tab-pane"></div>' +
       '</div>';
 
-    document.getElementById("btn-stu-out").onclick = function () { SIM.Auth.clearStudent(); init(); };
+    document.getElementById("btn-stu-out").onclick = function () { SIM.Auth.clearStudent(); SIM.invalidateQueryCache(); init(); };
     root.querySelectorAll("[data-stab]").forEach(function (b) {
       b.onclick = function () { state.tab = this.getAttribute("data-stab"); state.editingSub = null; renderPortal(); };
     });
+
+    var goTab = function (t) {
+      return function () { state.tab = t; state.editingSub = null; renderPortal(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    };
+    SIM.renderMobileBottomNav([
+      { id: "ringkasan", ico: "📊", label: "Ringkas", active: state.tab === "ringkasan", onClick: goTab("ringkasan") },
+      { id: "tp", ico: "🎯", label: "TP/Nilai", active: state.tab === "tp" || state.tab === "modul", onClick: goTab("tp") },
+      { id: "tugas", ico: "📝", label: "Tugas", active: state.tab === "tugas", badge: remainingTasks > 0 ? String(remainingTasks) : "", onClick: goTab("tugas") },
+      { id: "logbook", ico: "📓", label: "Jurnal", active: state.tab === "logbook", onClick: goTab("logbook") },
+      { id: "profil", ico: "👤", label: "Profil", active: state.tab === "profil", onClick: goTab("profil") }
+    ]);
 
     var pane = document.getElementById("stu-tab-pane");
     if (state.tab === "ringkasan") renderRingkasan(pane, d);

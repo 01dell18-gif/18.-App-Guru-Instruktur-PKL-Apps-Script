@@ -1,6 +1,6 @@
-# SIM-Nilai PKL SMK (Panduan Revisi 27 Agustus 2026) — Google Apps Script + Multi-HTML
+# SIM-Nilai PKL SMK (Panduan Revisi 27 Agustus 2026) — v2.2
 
-Sistem Informasi Penilaian, Modul Ajar 6 Bulan, dan Portofolio PKL SMK berbasis **Google Apps Script** (backend + Google Spreadsheet 19 Sheet + Google Drive Upload + Google Gemini AI) dan **27 File HTML Penuh Mandiri** siap tayang di **GitHub Pages** maupun **Google Sites**.
+Sistem Informasi Penilaian, Modul Ajar 6 Bulan, dan Portofolio PKL SMK berbasis **Google Apps Script** (backend + Google Spreadsheet 19 Sheet + `CacheService` terversi + `batch` API + Google Drive Upload + Google Gemini AI) dan **27 File HTML Penuh Mandiri** berdesain **Minimalist Flat + Animasi Morph** lengkap dengan **Mobile Bottom Navigation Bar per Peran** siap tayang di **GitHub Pages** maupun **Google Sites**.
 
 ## Dokumentasi Penting
 - **[Catatan.md](./Catatan.md)** — **Baca pertama kali sebelum update!** Berisi peta arsitektur, 12 invarian keamanan & domain kritis, dan riwayat versi.

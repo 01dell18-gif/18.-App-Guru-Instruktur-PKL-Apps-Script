@@ -511,6 +511,11 @@ function handleListStudents_(payload, auth) {
     return true;
   });
 
+  var totalCount = items.length;
+  var offset = Math.max(0, Number(payload && payload.offset) || 0);
+  var limit = Number(payload && payload.limit) || 0;
+  var pagedItems = limit > 0 ? items.slice(offset, offset + limit) : items;
+
   var dudis = dbFilter_(SHEETS.DUDI_PARTNERS, function (d) {
     return scopeTeacherId ? d.teacherId === scopeTeacherId : true;
   }).sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); })
@@ -523,7 +528,10 @@ function handleListStudents_(payload, auth) {
     : [];
 
   return {
-    students: items,
+    students: pagedItems,
+    totalCount: totalCount,
+    offset: offset,
+    limit: limit,
     dudis: dudis,
     teachers: teachers,
     concentrations: CONCENTRATION_OPTIONS,

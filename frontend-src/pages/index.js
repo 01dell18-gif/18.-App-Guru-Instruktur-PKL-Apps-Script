@@ -14,8 +14,8 @@
   function render(info, apiOnline) {
     var s = info || school;
     root.innerHTML =
-      '<div style="max-width:1160px;margin:0 auto;padding:24px 18px 56px">' +
-        '<header class="flex flex-wrap items-center justify-between gap-3 mb-6" style="background:rgba(255,255,255,0.88);backdrop-filter:blur(8px);padding:14px 18px;border-radius:16px;border:1px solid #cbd5e1;box-shadow:0 4px 16px rgba(7,89,133,0.06)">' +
+      '<div class="mobile-safe-page morph-enter" style="max-width:1160px;margin:0 auto;padding:24px 18px 56px">' +
+        '<header class="flex flex-wrap items-center justify-between gap-3 mb-6" style="background:#ffffff;padding:14px 18px;border-radius:16px;border:1.5px solid #dce7f0">' +
           '<div class="flex items-center gap-3">' +
             '<div style="width:46px;height:46px;border-radius:12px;background:#fff;border:1px solid #cbd5e1;padding:4px;display:flex;align-items:center;justify-content:center">' +
               SIM.renderBrandLogo(s.logoUrl, 38) +
@@ -95,7 +95,15 @@
     var btnTop = document.getElementById("btn-cfg-top");
     if (btnTop) btnTop.onclick = function () { SIM.openGasConfigModal(); };
     document.getElementById("btn-gas-cfg-footer").onclick = function () { SIM.openGasConfigModal(); };
-    document.getElementById("btn-open-dudi-slug").onclick = function () {
+    document.getElementById("btn-open-dudi-slug").onclick = openDudiModal;
+    SIM.renderMobileBottomNav([
+      { id: "home", ico: "🏠", label: "Beranda", href: "index.html", active: true },
+      { id: "guru", ico: "👩‍🏫", label: isLoggedIn ? "Dashboard" : "Guru/Admin", href: isLoggedIn ? "dashboard.html" : "login.html" },
+      { id: "murid", ico: "🎓", label: "Murid", href: "portal-murid.html" },
+      { id: "dudi", ico: "🏢", label: "DUDI", onClick: openDudiModal },
+      { id: "guide", ico: "📖", label: "Panduan", href: "guide.html" }
+    ]);
+    function openDudiModal() {
       SIM.openModal({
         title: "Masuk Portal Instruktur DUDI",
         bodyHtml:
@@ -114,14 +122,15 @@
           };
         }
       });
-    };
+    }
   }
 
   render(school, null);
   try {
-    var pub = await SIM.apiCall("getPublicBranding", {}, { noAuth: true, silent: true, timeoutMs: 18000 });
-    SIM.Auth.setSession(null, null, pub);
-    render(pub, true);
+    await SIM.apiQuery("getPublicBranding", {}, function (pub) {
+      SIM.Auth.setSession(null, null, pub);
+      render(pub, true);
+    }, { noAuth: true, silent: true, timeoutMs: 18000 });
   } catch (e) {
     render(school, false);
   }

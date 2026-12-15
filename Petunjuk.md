@@ -175,5 +175,7 @@ Aplikasi ini dirancang agar berjalan mulus baik diakses langsung melalui GitHub 
 | :--- | :--- |
 | API mengembalikan HTML / `HTTP 403` | OAuth Apps Script belum diotorisasi atau akses Web App belum disetel ke **Siapa saja (Anyone)**. Jalankan `setupSheets` di Editor Apps Script lalu periksa pengaturan Deploy. |
 | Gambar Logo / Kop Surat tidak muncul | Pastikan file Google Drive dibagikan ke **Siapa saja yang memiliki link (Pelihat)**. Aplikasi otomatis mencoba 3 endpoint cadangan (`thumbnail`, `lh3`, `uc`). |
+| Data baru saja diubah di Spreadsheet secara manual tapi web masih menampilkan data lama | Backend menggunakan `CacheService` v2.2 (TTL maksimal 5 menit) dan browser menggunakan cache SWR `sessionStorage` 90 detik. Klik **Segarkan** atau lakukan perubahan kecil dari web untuk me-refresh versi cache otomatis. |
+| Tampilan mobile terpotong oleh bilah navigasi bawah | Pastikan mengedit di `frontend-src/` (kelas `.page-container` / `.mobile-safe-page`) lalu jalankan `node scripts/build-frontend.mjs`. |
 | Perubahan kode HTML tidak tampil di GitHub Pages | Pastikan mengedit di `frontend-src/`, lalu menjalankan `node scripts/build-frontend.mjs`, commit, dan `git push`. Tunggu 1–2 menit & tekan `Ctrl+F5`. |
 | Fitur AI Gemini nonaktif | Masuk sebagai **Admin** → menu **Kunci API AI (Gemini)** → aktifkan sandi gerbang 2 jam → tempel API Key dari `aistudio.google.com/apikey` → klik **Uji Koneksi Live**. |

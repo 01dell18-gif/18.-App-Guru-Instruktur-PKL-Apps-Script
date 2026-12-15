@@ -13,7 +13,7 @@
 | :--- | :--- |
 | **Google Spreadsheet Database (19 Sheet)** | `1jEXIysMoRSsctJIoGyM3rnwtZ2us4ZO9A7yzqOlIAnQ` |
 | **Google Apps Script Project ID** | `1THEWg_axk7e8zqUbN2P-E2JUoTopHRYN2yHho4z13tPNsQA_Y5wcwJ3j` |
-| **Deployment ID Aktif (`@2`)** | `AKfycbxbw-ZMyIl1AJ5Ve_ZCgOKiX6YL8zObif1iMRdYo1FbgCsUFNXqWYu3lSaBzwaPgUs5` |
+| **Deployment ID Aktif (`@3`)** | `AKfycbxbw-ZMyIl1AJ5Ve_ZCgOKiX6YL8zObif1iMRdYo1FbgCsUFNXqWYu3lSaBzwaPgUs5` |
 | **Web App URL (`/exec`)** | `https://script.google.com/macros/s/AKfycbxbw-ZMyIl1AJ5Ve_ZCgOKiX6YL8zObif1iMRdYo1FbgCsUFNXqWYu3lSaBzwaPgUs5/exec` |
 | **Folder Upload Google Drive** | `1hSIuwB4JjVVROR7eq-WArp_1TumJVoCD` (subfolder otomatis: `avatars`, `signatures`, `branding`, `submissions`) |
 | **Logo Default Sekolah (Drive ID)** | `1_4m0lkw99HvxaPXvOhy0UOudoPmiIRc-` |
@@ -29,7 +29,7 @@
 ### A. Backend Google Apps Script (`backend-gas/` — 13 file)
 1. `appsscript.json` — Runtime V8, timezone `Asia/Singapore`, `webapp: { executeAs: "USER_DEPLOYING", access: "ANYONE_ANONYMOUS" }`, OAuth scopes (`spreadsheets`, `drive`, `script.external_request`).
 2. `Config.gs` — ID Google Workspace target, 19 skema kolom `SHEET_SCHEMAS`, validator URL/tanggal, `todayWitaStr_()`, `formatDateYmdSafe_()`.
-3. `Database.gs` — `setupSheets()`, `withScriptLock_()` (25s), in-memory per-execution cache `DB_CACHE_`, CRUD atomik (`dbGetAll_`, `dbFindById_`, `dbInsert_`, `dbInsertMany_`, `dbUpdateById_`, `dbDeleteWhere_`, `dbReplaceAllRows_`), `SystemSettings` helpers, `recordAuditLog_()` + `pruneAuditLogs_()`.
+3. `Database.gs` — `setupSheets()`, `withScriptLock_()` (25s + `BYPASS_SCRIPT_CACHE_`), dual-layer cache (`DB_CACHE_` per-eksekusi + **`CacheService` terversi per sheet dengan chunking 90KB × 3, TTL 5 menit** & invalidasi otomatis version-bump di setiap mutasi), CRUD atomik (`dbGetAll_`, `dbFindById_`, `dbInsert_`, `dbInsertMany_`, `dbUpdateById_`, `dbDeleteWhere_`, `dbReplaceAllRows_`), `SystemSettings` helpers, `recordAuditLog_()` + `pruneAuditLogs_()`.
 4. `DriveStorage.gs` — Upload Data URI ke Google Drive (`uploadDataUriToDrive_`), **verifikasi Magic Bytes biner nyata** (`verifyFileMagicBytes_`), tolak SVG/HTML, dan konversi gambar Drive ke Base64 (`getDriveImageAsDataUri_`) untuk ekspor Word `.doc` offline.
 5. `Auth.gs` — `APP_SECRET` (`PropertiesService`), salted iterative SHA-256 password hashing (`sha256_v1:`), SHA-256 CTR + HMAC-SHA256 Encrypt-then-MAC untuk PIN 6-digit & Gemini API Key, HMAC-SHA256 cross-origin bearer tokens (Teacher 7 hari, AI Gate 2 jam, DUDI 12 jam, Murid 12 jam), rate-limiter `CacheService`, RBAC guards, `getFinalizedStudentMap_()` (`O(1)`), proteksi `423 Locked`.
 6. `Presets.gs` — 28 Preset Rubrik Resmi 2026 verbatim untuk 8 Konsentrasi Keahlian SMK + `CONCENTRATION_OPTIONS` + `PROFIL_LULUSAN_OPTIONS`.
@@ -39,7 +39,7 @@
 10. `HandlersCurriculum.gs` — Rubrik TP, 28 Preset (`loadPreset`, `syncPreset`, `duplicateRubricToDudi`), Modul Ajar 6 Bulan, Direktori Portal, 5 Laporan Cetak/Word, `getImagesAsDataUri`, `uploadFile`.
 11. `HandlersAdminAndPortals.gs` — Panel Admin, Pengaturan Sistem, Reset Data Sekolah Aman, Gerbang Kunci API AI, Master Database (Murid/Guru/DUDI + Claim Guru), Portal DUDI, Portal Murid, `adminImportFullMigration`.
 12. `SeedData.gs` — `setupDanSeedAwal()` (inisialisasi 19 sheet + data contoh referensi 2026).
-13. `Code.gs` — Router `doGet`, `doPost`, `handleRpcRequest` (Dual-Host).
+13. `Code.gs` — Router `doGet`, `doPost`, `handleRpcRequest` (Dual-Host), serta `batch` API (`handleBatchCalls_`, maksimal 6 sub-aksi per panggilan dengan `DB_CACHE_` bersama, tolak nested batch `400`).
 
 ### B. Skema 19 Sheet Database di Google Spreadsheet
 `SystemSettings`, `Teachers`, `AssessmentConfigs`, `DudiPartners`, `Students`, `Placements`, `LearningObjectives`, `Indicators`, `Assessments`, `AssessmentDetails`, `AttendanceAndFinalNotes`, `AuditLogs`, `TeachingModules`, `StudentLogbooks`, `StudentTaskSubmissions`, `MasterStudents`, `MasterTeachers`, `MasterDudis`, `MasterDudiAssignments`.
@@ -76,6 +76,25 @@
 ---
 
 ## 4. Riwayat Pekerjaan & Versi (Changelog)
+
+### v2.2 — Fast Database Cache + Batch API + Mobile Bottom Nav + Minimalist Flat Morph UI (GAS `@3`)
+- **Backend Fast Cache & Flexible API**:
+  - Menambahkan **Cross-Request Versioned `CacheService`** di `Database.gs` (`readCachedSheetRows_` & `writeCachedSheetRows_` dengan chunking 90 KB × maks 3 chunk per sheet, TTL 5 menit, bypass aman di dalam `withScriptLock_`, serta `bumpSheetCacheVersion_` otomatis pada setiap insert/update/replace/setup).
+  - Menambahkan endpoint **`batch`** di `Code.gs` (`<= 6` aksi dalam 1 request berbagi `DB_CACHE_`, menolak nested batch `400`, update `ping` ke `"2.2"`).
+  - Menambahkan dukungan parameter paginasi opsional (`limit`, `offset`, `totalCount`) pada `handleListStudents_` di `HandlersCore.gs`.
+- **Frontend SWR, Optimistic Shell & Instant Hydration (`runtime.js` + halaman-halaman)**:
+  - Menambahkan `SIM.apiQuery` (Stale-While-Revalidate via `sessionStorage` + memori dengan deduplikasi in-flight request & invalidasi otomatis saat mutasi), `SIM.batchCall`, `SIM.setSyncing` (top `.sync-bar`), `SIM.skeletonHtml` (flat wireframe skeletons), serta `TeacherShell.mount` optimistis 0ms.
+  - Halaman `admin-system.js` kini menggabungkan `adminGetSystemSettings` + `adminGetResetPreview` menjadi 1 request `SIM.batchCall`.
+- **Responsive Mobile Bottom Navigation Bar Per Peran (`styles.css` + `runtime.js` + halaman portal)**:
+  - Menambahkan `.mobile-bottom-nav` (fixed bottom di viewport `<= 860px` + safe padding `env(safe-area-inset-bottom)` + bottom-sheet modal pada `<= 640px`):
+    - **Admin**: `Dashboard`, `Admin`, `Master` (quick-sheet), `Portal`, `Menu`.
+    - **Guru Pembimbing**: `Dashboard`, `Murid`, `DUDI`, `Rubrik`, `Menu`.
+    - **Instruktur DUDI**: `Daftar`, `Semua Ya`, `Simpan Nilai` (CTA), `Catatan` (halaman nilai); `Murid`, `Segarkan`, `Panduan`, `Keluar` (daftar murid).
+    - **Murid PKL**: `Ringkas`, `TP/Nilai`, `Tugas` (badge jumlah tugas belum disetujui), `Jurnal`, `Profil`.
+    - **Publik**: `Beranda`, `Guru/Admin`, `Murid`, `DUDI`, `Panduan`.
+- **Minimalist Flat Design + Morph Animations**:
+  - Merapikan `styles.css` menjadi flat design tajam tanpa shadow/gradien berlumpur (tetap mempertahankan border input `1.5px solid #7ea6b5`, `.sidebar-profile` bersih, dan print A4), ditambah `.morph-loader`, `.morph-enter`, pill morph active state, dan `@media (prefers-reduced-motion: reduce)`.
+- **Pengujian**: 13/13 tes otomatis `scripts/test-backend.mjs` (termasuk Tes #12 CacheService hit + invalidasi dan Tes #13 Batch API + integritas `docs/`) lolos 100%.
 
 ### v2.1 — Live Migration Spreadsheet, GitHub Pages Ready & Dokumentasi (15 Desember 2026)
 - Memverifikasi endpoint live GAS `/exec` merespons `200 OK JSON` pasca otorisasi OAuth.

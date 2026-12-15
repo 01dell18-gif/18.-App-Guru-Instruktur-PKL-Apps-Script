@@ -9,10 +9,16 @@
   }
   if (!container) {
     var root = document.getElementById("app-root");
-    root.innerHTML = '<div style="max-width:1080px;margin:0 auto;padding:24px 18px 48px">' +
+    root.innerHTML = '<div class="mobile-safe-page morph-enter" style="max-width:1080px;margin:0 auto;padding:24px 18px 48px">' +
       '<div class="flex items-center justify-between gap-2 mb-4"><a href="index.html" class="btn btn-outline btn-sm">← Beranda</a><a href="login.html" class="btn btn-primary btn-sm">Masuk Guru / Admin →</a></div>' +
       '<div id="pub-guide-body"></div></div>';
     container = document.getElementById("pub-guide-body");
+    SIM.renderMobileBottomNav([
+      { id: "home", ico: "🏠", label: "Beranda", href: "index.html" },
+      { id: "guru", ico: "👩‍🏫", label: "Guru/Admin", href: "login.html" },
+      { id: "murid", ico: "🎓", label: "Murid", href: "portal-murid.html" },
+      { id: "guide", ico: "📖", label: "Panduan", href: "guide.html", active: true }
+    ]);
   }
 
   var activeRole = "guru";

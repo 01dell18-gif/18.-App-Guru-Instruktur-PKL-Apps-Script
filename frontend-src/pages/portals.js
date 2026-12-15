@@ -4,19 +4,22 @@
   var shell = await SIM.TeacherShell.mount({
     activePage: isAdminPage ? "admin-portals" : "portals",
     title: isAdminPage ? "Direktori Portal Sekolah" : "Akses Portal & Kartu",
-    requireAdmin: isAdminPage
+    requireAdmin: isAdminPage,
+    skeleton: "dashboard"
   });
   if (!shell) return;
 
   var state = { tab: "students", q: "", teacherId: "", className: "", concentration: "", status: "ALL", data: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat direktori kredensial portal...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("dashboard");
     try {
-      state.data = await SIM.apiCall("getPortalsDirectory", {
+      await SIM.apiQuery("getPortalsDirectory", {
         q: state.q, teacherId: state.teacherId, className: state.className, concentration: state.concentration, status: state.status
+      }, function (d) {
+        state.data = d;
+        render();
       });
-      render();
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

@@ -142,6 +142,105 @@
     clearStudent: function () { safeSet(sessionStorage, STORAGE_KEYS.STUDENT_TOKEN, ""); }
   };
 
+  var QUERY_PREFIX = "sim_q_v2_";
+  var QUERY_TTL_MS = 90000;
+  var SWR_MEM = {};
+  var INFLIGHT_MAP = {};
+  var syncActiveCount = 0;
+
+  function setSyncing(active) {
+    syncActiveCount = Math.max(0, syncActiveCount + (active ? 1 : -1));
+    if (typeof document === "undefined" || !document.body) return;
+    if (!document.getElementById("sim-sync-bar")) {
+      var bar = document.createElement("div");
+      bar.id = "sim-sync-bar";
+      bar.className = "sync-bar no-print";
+      document.body.appendChild(bar);
+    }
+    document.body.classList.toggle("is-syncing", syncActiveCount > 0);
+  }
+
+  function skeletonHtml(variant) {
+    if (variant === "dashboard") {
+      return '<div class="skel-kpi-grid mb-4">' +
+        Array(4).join(",").split(",").map(function () {
+          return '<div class="skel-card"><div class="skel-line" style="width:48%;margin-bottom:10px"></div><div class="skel-line" style="width:65%;height:24px;margin-bottom:8px"></div><div class="skel-line" style="width:80%"></div></div>';
+        }).join("") +
+        '</div><div class="skel-card"><div class="skel-line" style="width:35%;height:18px;margin-bottom:14px"></div><div class="skel-line" style="width:100%;height:40px;margin-bottom:10px"></div><div class="skel-line" style="width:100%;height:40px;margin-bottom:10px"></div><div class="skel-line" style="width:92%;height:40px"></div></div>';
+    }
+    if (variant === "table") {
+      return '<div class="skel-card"><div class="skel-line" style="width:40%;height:18px;margin-bottom:16px"></div>' +
+        [1, 2, 3, 4, 5].map(function () { return '<div class="skel-line" style="width:100%;height:34px;margin-bottom:10px"></div>'; }).join("") +
+        '</div>';
+    }
+    if (variant === "detail") {
+      return '<div class="skel-card mb-4"><div class="skel-line" style="width:52%;height:22px;margin-bottom:12px"></div><div class="skel-line" style="width:76%"></div></div>' +
+        '<div class="grid grid-2">' +
+          '<div class="skel-card"><div class="skel-line" style="width:45%;height:16px;margin-bottom:12px"></div><div class="skel-line" style="width:100%;height:80px"></div></div>' +
+          '<div class="skel-card"><div class="skel-line" style="width:45%;height:16px;margin-bottom:12px"></div><div class="skel-line" style="width:100%;height:80px"></div></div>' +
+        '</div>';
+    }
+    return '<div class="loading-box"><div class="morph-loader"></div><div class="text-sm">Memuat data...</div></div>';
+  }
+
+  function isReadOnlyAction(action) {
+    return /^(ping|getPublicBranding|me|getProfile|getConfig|getDashboard|list|get|adminOverview|adminList|adminGet|dudiInfo|dudiStudents|dudiPlacementDetail|studentMe|studentGetPortfolio|masterList)/.test(String(action || ""));
+  }
+
+  function buildQueryKey(action, payload) {
+    var tok = Auth.getToken().slice(-8) + "|" + Auth.getDudiToken().slice(-8) + "|" + Auth.getStudentToken().slice(-8);
+    var pStr = "";
+    try { pStr = JSON.stringify(payload || {}); } catch (e) { pStr = ""; }
+    return QUERY_PREFIX + tok + "::" + action + "::" + pStr;
+  }
+
+  function readSwrCache(key) {
+    if (SWR_MEM[key]) return SWR_MEM[key];
+    try {
+      var raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.ts) {
+        SWR_MEM[key] = parsed;
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeSwrCache(key, data) {
+    var entry = { ts: Date.now(), data: data };
+    SWR_MEM[key] = entry;
+    try {
+      var serialized = JSON.stringify(entry);
+      if (serialized.length > 260000) return;
+      try {
+        sessionStorage.setItem(key, serialized);
+      } catch (quotaErr) {
+        for (var i = sessionStorage.length - 1; i >= 0; i--) {
+          var k = sessionStorage.key(i);
+          if (k && k.indexOf(QUERY_PREFIX) === 0) sessionStorage.removeItem(k);
+        }
+        try { sessionStorage.setItem(key, serialized); } catch (e2) {}
+      }
+    } catch (e) {}
+  }
+
+  function invalidateQueryCache(prefixOrAction) {
+    var filter = prefixOrAction ? String(prefixOrAction) : "";
+    Object.keys(SWR_MEM).forEach(function (k) {
+      if (!filter || k.indexOf(filter) >= 0) delete SWR_MEM[k];
+    });
+    try {
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var k = sessionStorage.key(i);
+        if (k && k.indexOf(QUERY_PREFIX) === 0 && (!filter || k.indexOf(filter) >= 0)) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch (e) {}
+  }
+
   // Toast System
   function ensureToastStack() {
     var el = document.getElementById("toast-stack");
@@ -370,6 +469,9 @@
         }
         throw err;
       }
+      if (!isReadOnlyAction(action) && action !== "batch" && action !== "getImagesAsDataUri") {
+        invalidateQueryCache();
+      }
       return parsed.data;
     } catch (err) {
       clearTimeout(timer);
@@ -378,6 +480,55 @@
       }
       throw err;
     }
+  }
+
+  async function batchCall(calls, opts) {
+    var res = await apiCall("batch", { calls: calls || [] }, opts);
+    var byId = {};
+    if (res && Array.isArray(res.results)) {
+      res.results.forEach(function (r) { byId[r.id] = r; });
+    }
+    return { results: (res && res.results) || [], byId: byId };
+  }
+
+  async function apiQuery(action, payload, onData, opts) {
+    opts = opts || {};
+    var ttl = opts.ttlMs !== undefined ? opts.ttlMs : QUERY_TTL_MS;
+    var key = buildQueryKey(action, payload);
+    var cached = opts.noCache ? null : readSwrCache(key);
+    var cachedJson = "";
+
+    if (cached && cached.data !== undefined) {
+      try { cachedJson = JSON.stringify(cached.data); } catch (e) {}
+      var age = Date.now() - cached.ts;
+      if (typeof onData === "function") {
+        onData(cached.data, { fromCache: true, isStale: age > ttl });
+      }
+      if (opts.revalidate === false && age <= ttl) {
+        return cached.data;
+      }
+    }
+
+    var inflightKey = key;
+    if (!INFLIGHT_MAP[inflightKey]) {
+      setSyncing(true);
+      INFLIGHT_MAP[inflightKey] = apiCall(action, payload, opts).finally(function () {
+        delete INFLIGHT_MAP[inflightKey];
+        setSyncing(false);
+      });
+    }
+
+    var freshData = await INFLIGHT_MAP[inflightKey];
+    if (!opts.noCache) writeSwrCache(key, freshData);
+    var freshJson = "";
+    try { freshJson = JSON.stringify(freshData); } catch (e) {}
+
+    if (!cached || freshJson !== cachedJson || opts.alwaysNotify) {
+      if (typeof onData === "function") {
+        onData(freshData, { fromCache: false, isStale: false });
+      }
+    }
+    return freshData;
   }
 
   // Google Drive Image Fallback Helpers
@@ -810,7 +961,89 @@
     }
   };
 
-  // TeacherShell (Sidebar + Topbar + Auth Guard)
+  function renderMobileBottomNav(items) {
+    var existing = document.getElementById("mobile-bottom-nav");
+    if (existing) existing.remove();
+    if (!items || !items.length) {
+      document.body.classList.remove("has-bottom-nav");
+      return null;
+    }
+    document.body.classList.add("has-bottom-nav");
+    var nav = document.createElement("nav");
+    nav.id = "mobile-bottom-nav";
+    nav.className = "mobile-bottom-nav no-print";
+    nav.setAttribute("aria-label", "Navigasi Bawah Mobile");
+
+    items.forEach(function (it, idx) {
+      var el = document.createElement(it.href && !it.onClick ? "a" : "button");
+      if (el.tagName === "BUTTON") el.type = "button";
+      else el.href = it.href;
+      el.className = "bn-item" + (it.active ? " active" : "") + (it.cta ? " bn-cta" : "");
+      el.setAttribute("data-bn-id", it.id || ("bn_" + idx));
+      el.innerHTML =
+        (it.badge ? '<span class="bn-badge">' + escapeHtml(it.badge) + '</span>' : '') +
+        '<span class="bn-pill">' + (it.ico || "•") + '</span>' +
+        '<span class="bn-label">' + escapeHtml(it.label || "") + '</span>';
+      if (typeof it.onClick === "function") {
+        el.onclick = function (ev) { it.onClick(ev, el, nav); };
+      }
+      nav.appendChild(el);
+    });
+
+    document.body.appendChild(nav);
+    return nav;
+  }
+
+  function openAdminMasterQuickSheet(activePage) {
+    var links = [
+      { id: "db-students", href: "db-students.html", ico: "📚", label: "Master Data Murid" },
+      { id: "db-teachers", href: "db-teachers.html", ico: "👩‍🏫", label: "Master Data Guru" },
+      { id: "db-dudi", href: "db-dudi.html", ico: "🏭", label: "Master Data DUDI" },
+      { id: "admin-portals", href: "admin-portals.html", ico: "🗂️", label: "Direktori Portal Sekolah" },
+      { id: "admin-ai", href: "admin-ai.html", ico: "✨", label: "Kunci API AI (Gemini)" },
+      { id: "admin-system", href: "admin-system.html", ico: "⚙️", label: "Pengaturan Sistem & Reset" }
+    ];
+    openModal({
+      title: "Administrasi & Master Data",
+      bodyHtml:
+        '<div class="grid grid-2" style="gap:10px">' +
+          links.map(function (l) {
+            var isCur = activePage === l.id;
+            return '<a href="' + l.href + '" class="btn ' + (isCur ? 'btn-primary' : 'btn-outline') + '" style="justify-content:flex-start;padding:12px 14px">' +
+              '<span>' + l.ico + '</span><span>' + escapeHtml(l.label) + '</span></a>';
+          }).join("") +
+        '</div>'
+    });
+  }
+
+  function mountShellBottomNav(user, activePage) {
+    var sb = document.getElementById("app-sidebar");
+    var bd = document.getElementById("sb-backdrop");
+    var toggleMenu = function () {
+      if (sb) sb.classList.toggle("open");
+      if (bd) bd.classList.toggle("open");
+    };
+    if (user && user.role === "ADMIN") {
+      var masterIds = ["db-students", "db-teachers", "db-dudi", "admin-portals", "admin-ai", "admin-system"];
+      renderMobileBottomNav([
+        { id: "dashboard", ico: "📊", label: "Dashboard", href: "dashboard.html", active: activePage === "dashboard" },
+        { id: "admin", ico: "🛡️", label: "Admin", href: "admin.html", active: activePage === "admin" },
+        { id: "master", ico: "📚", label: "Master", active: masterIds.indexOf(activePage) >= 0, onClick: function () { openAdminMasterQuickSheet(activePage); } },
+        { id: "portals", ico: "🔑", label: "Portal", href: "portals.html", active: activePage === "portals" },
+        { id: "menu", ico: "☰", label: "Menu", onClick: toggleMenu }
+      ]);
+    } else {
+      renderMobileBottomNav([
+        { id: "dashboard", ico: "📊", label: "Dashboard", href: "dashboard.html", active: activePage === "dashboard" },
+        { id: "students", ico: "🎓", label: "Murid", href: "students.html", active: activePage === "students" || activePage === "student-detail" },
+        { id: "dudi", ico: "🏢", label: "DUDI", href: "dudi.html", active: activePage === "dudi" },
+        { id: "rubrics", ico: "📋", label: "Rubrik", href: "rubrics.html", active: activePage === "rubrics" },
+        { id: "menu", ico: "☰", label: "Menu", onClick: toggleMenu }
+      ]);
+    }
+  }
+
+  // TeacherShell (Sidebar + Topbar + Auth Guard + Optimistic 0ms Render + Mobile Bottom Nav)
   var TeacherShell = {
     mount: async function (opts) {
       opts = opts || {};
@@ -820,19 +1053,25 @@
         return null;
       }
 
-      var meData;
-      try {
-        meData = await apiCall("me", {});
-        Auth.setSession(token, meData.user, meData.systemSettings);
-      } catch (err) {
-        if (err.isGasAuthIssue) return null;
-        Auth.clearTeacher();
-        window.location.href = "login.html";
-        return null;
+      var cachedUser = Auth.getCachedUser();
+      var cachedSchool = Auth.getCachedSchool();
+      var meData = null;
+      var optimistic = Boolean(cachedUser && cachedUser.id && cachedUser.role);
+
+      if (!optimistic) {
+        try {
+          meData = await apiCall("me", {});
+          Auth.setSession(token, meData.user, meData.systemSettings);
+        } catch (err) {
+          if (err.isGasAuthIssue) return null;
+          Auth.clearTeacher();
+          window.location.href = "login.html";
+          return null;
+        }
       }
 
-      var user = meData.user;
-      var school = meData.systemSettings || {};
+      var user = optimistic ? cachedUser : meData.user;
+      var school = (optimistic ? cachedSchool : meData.systemSettings) || {};
       if (opts.requireAdmin && user.role !== "ADMIN") {
         toast("Akses khusus Administrator Sekolah.", "error");
         window.location.href = "dashboard.html";
@@ -920,7 +1159,7 @@
               '<div class="sidebar-brand-logo">' + renderBrandLogo(school.logoUrl, 34) + '</div>' +
               '<div style="min-width:0">' +
                 '<div class="sidebar-brand-title truncate">SIM-Nilai PKL SMK</div>' +
-                '<div class="sidebar-brand-sub truncate">' + escapeHtml(school.schoolName || CONFIG.DEFAULT_SCHOOL_NAME) + '</div>' +
+                '<div class="sidebar-brand-sub truncate" id="sb-school-name">' + escapeHtml(school.schoolName || CONFIG.DEFAULT_SCHOOL_NAME) + '</div>' +
               '</div>' +
             '</div>' +
             /* INVARIAN Catatan.md: Kartu profil sidebar HANYA menampilkan role badge + nama */
@@ -928,7 +1167,7 @@
               '<div class="sidebar-avatar">' + avatarHtml + '</div>' +
               '<div style="min-width:0">' +
                 '<div><span class="badge ' + (isAdmin ? 'badge-amber' : 'badge-teal') + '" style="font-size:10px;padding:2px 7px">' + roleLabel + '</span></div>' +
-                '<div class="font-bold text-sm truncate" style="color:#fff;margin-top:2px">' + escapeHtml(user.name) + '</div>' +
+                '<div class="font-bold text-sm truncate" style="color:#fff;margin-top:2px" id="sb-user-name">' + escapeHtml(user.name) + '</div>' +
               '</div>' +
             '</div>' +
             '<nav class="sidebar-nav">' + navHtml + '</nav>' +
@@ -943,7 +1182,7 @@
               '<strong style="font-size:14px">' + escapeHtml(opts.title || "SIM-Nilai PKL SMK") + '</strong>' +
               '<a href="profile.html" style="color:#fff;font-size:12px;font-weight:700">' + escapeHtml(user.name.split(" ")[0]) + '</a>' +
             '</header>' +
-            '<main class="page-container" id="page-content"><div class="loading-box"><div class="spinner"></div><div>Memuat data dari Google Spreadsheet...</div></div></main>' +
+            '<main class="page-container" id="page-content">' + skeletonHtml(opts.skeleton || "cards") + '</main>' +
           '</div>' +
         '</div>';
 
@@ -964,16 +1203,47 @@
       document.getElementById("btn-logout-sidebar").onclick = async function () {
         var ok = await confirmDialog("Keluar Akun", "Akhiri sesi login Anda di perangkat ini?", "Ya, Keluar", true);
         if (!ok) return;
+        invalidateQueryCache();
         Auth.clearTeacher();
         window.location.href = "login.html";
       };
 
-      return {
+      mountShellBottomNav(user, activePage);
+
+      var resultObj = {
         user: user,
         school: school,
-        config: meData.config,
+        config: (meData && meData.config) || {},
         contentEl: document.getElementById("page-content")
       };
+
+      if (optimistic) {
+        setSyncing(true);
+        apiCall("me", {}, { silent: true }).then(function (freshMe) {
+          Auth.setSession(token, freshMe.user, freshMe.systemSettings);
+          if (opts.requireAdmin && freshMe.user.role !== "ADMIN") {
+            window.location.href = "dashboard.html";
+            return;
+          }
+          var sbSchool = document.getElementById("sb-school-name");
+          var sbUser = document.getElementById("sb-user-name");
+          if (sbSchool && freshMe.systemSettings) sbSchool.textContent = freshMe.systemSettings.schoolName || CONFIG.DEFAULT_SCHOOL_NAME;
+          if (sbUser && freshMe.user) sbUser.textContent = freshMe.user.name || "";
+          Object.assign(resultObj.user, freshMe.user);
+          Object.assign(resultObj.school, freshMe.systemSettings || {});
+          resultObj.config = freshMe.config || {};
+        }).catch(function (err) {
+          if (err && err.status === 401) {
+            invalidateQueryCache();
+            Auth.clearTeacher();
+            window.location.href = "login.html";
+          }
+        }).finally(function () {
+          setSyncing(false);
+        });
+      }
+
+      return resultObj;
     }
   };
 
@@ -986,6 +1256,12 @@
     CONFIG: CONFIG,
     Auth: Auth,
     apiCall: apiCall,
+    apiQuery: apiQuery,
+    batchCall: batchCall,
+    invalidateQueryCache: invalidateQueryCache,
+    setSyncing: setSyncing,
+    skeletonHtml: skeletonHtml,
+    renderMobileBottomNav: renderMobileBottomNav,
     getWebAppUrl: getWebAppUrl,
     setWebAppUrl: setWebAppUrl,
     isValidGasExecUrl: isValidGasExecUrl,

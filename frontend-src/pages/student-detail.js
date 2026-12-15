@@ -1,6 +1,6 @@
 /* Halaman Detail Murid, Konsolidasi Nilai, Penilaian TP Guru, Review Tugas & Finalisasi — student-detail.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "students", title: "Detail & Konsolidasi Murid" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "students", title: "Detail & Konsolidasi Murid", skeleton: "detail" });
   if (!shell) return;
 
   var studentId = SIM.getQueryParam("id");
@@ -16,10 +16,12 @@
   function persistTeacherDrafts() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state.draftDetails)); } catch (e) {} }
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat konsolidasi &amp; rincian penilaian murid...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("detail");
     try {
-      state.data = await SIM.apiCall("getStudentDetail", { studentId: studentId });
-      render();
+      await SIM.apiQuery("getStudentDetail", { studentId: studentId }, function (d) {
+        state.data = d;
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + ' <a href="students.html">Kembali</a></div>';
     }

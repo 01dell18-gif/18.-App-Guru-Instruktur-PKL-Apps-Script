@@ -1,24 +1,29 @@
 /* Halaman Pengaturan Sistem, Branding Drive, Koneksi GAS & Reset Aman — admin-system.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "admin-system", title: "Pengaturan Sistem & Reset", requireAdmin: true });
+  var shell = await SIM.TeacherShell.mount({ activePage: "admin-system", title: "Pengaturan Sistem & Reset", requireAdmin: true, skeleton: "detail" });
   if (!shell) return;
 
   var state = { data: null, resetPrev: null, pendingLogoDataUri: null, pendingKopDataUri: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat pengaturan sistem sekolah...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("detail");
+    SIM.setSyncing(true);
     try {
-      var res = await Promise.all([
-        SIM.apiCall("adminGetSystemSettings", {}),
-        SIM.apiCall("adminGetResetPreview", {})
+      var batch = await SIM.batchCall([
+        { id: "settings", action: "adminGetSystemSettings", payload: {} },
+        { id: "reset", action: "adminGetResetPreview", payload: {} }
       ]);
-      state.data = res[0];
-      state.resetPrev = res[1];
+      if (!batch.byId.settings || !batch.byId.settings.ok) throw new Error((batch.byId.settings && batch.byId.settings.error) || "Gagal memuat pengaturan.");
+      if (!batch.byId.reset || !batch.byId.reset.ok) throw new Error((batch.byId.reset && batch.byId.reset.error) || "Gagal memuat pratinjau reset.");
+      state.data = batch.byId.settings.data;
+      state.resetPrev = batch.byId.reset.data;
       state.pendingLogoDataUri = null;
       state.pendingKopDataUri = null;
       render();
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
+    } finally {
+      SIM.setSyncing(false);
     }
   }
 

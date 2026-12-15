@@ -1,16 +1,16 @@
 /* Halaman Profil Akun, Avatar Drive, TTD Digital & Ganti Sandi — profile.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "profile", title: "Profil & Tanda Tangan" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "profile", title: "Profil & Tanda Tangan", skeleton: "detail" });
   if (!shell) return;
 
   var avatarDataUri = null;
   var sigPad = null;
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat profil akun...</div></div>';
     try {
-      var res = await SIM.apiCall("getProfile", {});
-      render(res.user);
+      await SIM.apiQuery("getProfile", {}, function (res) {
+        render(res.user);
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

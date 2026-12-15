@@ -1,15 +1,17 @@
 /* Halaman Panel Admin Sekolah (Akun, Rekap Sekolah, Log Audit) — admin.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "admin", title: "Panel Admin Sekolah", requireAdmin: true });
+  var shell = await SIM.TeacherShell.mount({ activePage: "admin", title: "Panel Admin Sekolah", requireAdmin: true, skeleton: "dashboard" });
   if (!shell) return;
 
   var state = { tab: "accounts", qRecap: "", data: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat data administrasi sekolah...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("dashboard");
     try {
-      state.data = await SIM.apiCall("adminOverview", {});
-      render();
+      await SIM.apiQuery("adminOverview", {}, function (d) {
+        state.data = d;
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

@@ -1,16 +1,18 @@
 /* Halaman Master Database DUDI (Multi-Guru N:M) — db-dudi.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "db-dudi", title: "Master Data DUDI", requireAdmin: true });
+  var shell = await SIM.TeacherShell.mount({ activePage: "db-dudi", title: "Master Data DUDI", requireAdmin: true, skeleton: "table" });
   if (!shell) return;
 
   var state = { q: "", selected: {}, data: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat Master Data DUDI...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("table");
     try {
-      state.data = await SIM.apiCall("adminListMasterDudis", { q: state.q });
-      state.selected = {};
-      render();
+      await SIM.apiQuery("adminListMasterDudis", { q: state.q }, function (d) {
+        state.data = d;
+        state.selected = {};
+        render();
+      });
     } catch (e) { shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>'; }
   }
 

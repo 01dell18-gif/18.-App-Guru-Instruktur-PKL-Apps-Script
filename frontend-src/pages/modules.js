@@ -1,15 +1,17 @@
 /* Halaman Modul Ajar PKL 6 Bulan (Lokal & AI Gemini + Side-by-Side Live Preview) — modules.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "modules", title: "Modul Ajar PKL 6 Bulan" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "modules", title: "Modul Ajar PKL 6 Bulan", skeleton: "cards" });
   if (!shell) return;
 
   var state = { data: null, activeModuleId: null, draft: null, showPreview: true, previewFullscreen: false, editorTab: "umum", loadingGen: false };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat arsip Modul Ajar PKL 6 Bulan...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("cards");
     try {
-      state.data = await SIM.apiCall("listModules", {});
-      render();
+      await SIM.apiQuery("listModules", {}, function (d) {
+        state.data = d;
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

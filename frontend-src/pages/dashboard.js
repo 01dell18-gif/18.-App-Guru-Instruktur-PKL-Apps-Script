@@ -1,15 +1,17 @@
 /* Halaman Dashboard — dashboard.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "dashboard", title: "Dashboard PKL" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "dashboard", title: "Dashboard PKL", skeleton: "dashboard" });
   if (!shell) return;
 
-  var state = { teacherId: "", q: "", chip: "ALL", data: null };
+  var state = { teacherId: "", q: "", chip: "ALL", data: null, _painted: false };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat ringkasan penilaian PKL...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("dashboard");
     try {
-      state.data = await SIM.apiCall("getDashboard", { teacherId: state.teacherId });
-      render();
+      await SIM.apiQuery("getDashboard", { teacherId: state.teacherId }, function (d) {
+        state.data = d;
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">Gagal memuat dashboard: ' + SIM.escapeHtml(e.message) + '</div>';
     }
@@ -38,7 +40,10 @@
         '</select>'
       : '';
 
+    var animCls = state._painted ? "" : "morph-enter";
+    state._painted = true;
     shell.contentEl.innerHTML =
+      '<div class="' + animCls + '">' +
       '<div class="hero-banner mb-4">' +
         '<div class="flex flex-wrap items-center justify-between gap-3">' +
           '<div>' +
@@ -155,7 +160,7 @@
               }).join("") +
             '</div>') +
         '</div>' +
-      '</div>';
+      '</div></div>';
 
     var tf = document.getElementById("dash-teacher-filter");
     if (tf) tf.onchange = function () { state.teacherId = this.value; load(); };

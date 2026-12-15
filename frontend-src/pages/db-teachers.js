@@ -1,15 +1,17 @@
 /* Halaman Master Database Guru & 1-Klik Buat Akun — db-teachers.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "db-teachers", title: "Master Data Guru", requireAdmin: true });
+  var shell = await SIM.TeacherShell.mount({ activePage: "db-teachers", title: "Master Data Guru", requireAdmin: true, skeleton: "table" });
   if (!shell) return;
 
   var state = { q: "", data: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat Master Data Guru...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("table");
     try {
-      state.data = await SIM.apiCall("adminListMasterTeachers", { q: state.q });
-      render();
+      await SIM.apiQuery("adminListMasterTeachers", { q: state.q }, function (d) {
+        state.data = d;
+        render();
+      });
     } catch (e) { shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>'; }
   }
 

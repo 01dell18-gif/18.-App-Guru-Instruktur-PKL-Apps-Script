@@ -1,10 +1,10 @@
 /* Halaman Gerbang Kunci API AI (Google Gemini) — admin-ai.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "admin-ai", title: "Kunci API AI (Gemini)", requireAdmin: true });
+  var shell = await SIM.TeacherShell.mount({ activePage: "admin-ai", title: "Kunci API AI (Gemini)", requireAdmin: true, skeleton: "cards" });
   if (!shell) return;
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memeriksa status gerbang keamanan Kunci API AI...</div></div>';
+    shell.contentEl.innerHTML = SIM.skeletonHtml("cards");
     try {
       var res = await SIM.apiCall("adminGetAiSettings", {});
       if (res.locked) renderGate(res);

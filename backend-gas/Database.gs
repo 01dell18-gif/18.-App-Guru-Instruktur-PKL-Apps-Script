@@ -5,6 +5,11 @@
 
 var SS_INSTANCE_ = null;
 var DB_CACHE_ = {};
+var DB_VERSION_MEM_ = {};
+var BYPASS_SCRIPT_CACHE_ = false;
+var CACHE_TTL_SEC_ = 300;
+var CACHE_MAX_CHUNK_ = 90000;
+var CACHE_MAX_CHUNKS_ = 3;
 
 function getSpreadsheet_() {
   if (!SS_INSTANCE_) {
@@ -13,11 +18,57 @@ function getSpreadsheet_() {
   return SS_INSTANCE_;
 }
 
+function getScriptCacheSafe_() {
+  try {
+    if (typeof CacheService !== "undefined" && CacheService && typeof CacheService.getScriptCache === "function") {
+      return CacheService.getScriptCache();
+    }
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
+function getCacheVersion_(cache, sheetName) {
+  if (DB_VERSION_MEM_[sheetName]) return DB_VERSION_MEM_[sheetName];
+  var ver = "1";
+  try {
+    if (cache) {
+      var stored = cache.get("simv2_ver_" + sheetName);
+      if (stored) ver = stored;
+    }
+  } catch (e) { /* ignore */ }
+  DB_VERSION_MEM_[sheetName] = ver;
+  return ver;
+}
+
+function bumpSheetCacheVersion_(sheetName) {
+  var nextVer = String(Date.now()) + "_" + Math.floor(Math.random() * 10000);
+  DB_VERSION_MEM_[sheetName] = nextVer;
+  try {
+    var cache = getScriptCacheSafe_();
+    if (cache) cache.put("simv2_ver_" + sheetName, nextVer, 21600);
+  } catch (e) { /* ignore */ }
+}
+
+function bumpAllSheetCacheVersions_() {
+  var keys = Object.keys(SHEET_SCHEMAS || {});
+  var ver = String(Date.now()) + "_" + Math.floor(Math.random() * 10000);
+  var map = {};
+  for (var i = 0; i < keys.length; i++) {
+    DB_VERSION_MEM_[keys[i]] = ver;
+    map["simv2_ver_" + keys[i]] = ver;
+  }
+  try {
+    var cache = getScriptCacheSafe_();
+    if (cache && keys.length > 0) cache.putAll(map, 21600);
+  } catch (e) { /* ignore */ }
+}
+
 function clearDbCache_(sheetName) {
   if (sheetName) {
     delete DB_CACHE_[sheetName];
   } else {
     DB_CACHE_ = {};
+    DB_VERSION_MEM_ = {};
   }
 }
 
@@ -27,12 +78,15 @@ function withScriptLock_(fn) {
   if (!ok) {
     throw makeHttpError_(503, "Server sedang sibuk memproses penyimpanan data lain. Silakan coba lagi beberapa detik.");
   }
+  var prevBypass = BYPASS_SCRIPT_CACHE_;
+  BYPASS_SCRIPT_CACHE_ = true;
   try {
     clearDbCache_();
     var res = fn();
     SpreadsheetApp.flush();
     return res;
   } finally {
+    BYPASS_SCRIPT_CACHE_ = prevBypass;
     lock.releaseLock();
   }
 }
@@ -102,6 +156,7 @@ function setupSheets() {
   }
 
   clearDbCache_();
+  bumpAllSheetCacheVersions_();
   ensureDefaultSystemSettings_();
   ensureInitialAdminAccount_();
   SpreadsheetApp.flush();
@@ -138,9 +193,68 @@ function sanitizeSheetCellValue_(val) {
 /**
  * Membaca seluruh baris sheet menjadi array objek (di-cache per eksekusi).
  */
+function readCachedSheetRows_(sheetName) {
+  if (BYPASS_SCRIPT_CACHE_) return null;
+  var cache = getScriptCacheSafe_();
+  if (!cache) return null;
+  try {
+    var ver = getCacheVersion_(cache, sheetName);
+    var prefix = "simv2_sh_" + sheetName + "_v" + ver;
+    var firstBatch = cache.getAll([prefix + "_m", prefix + "_0"]);
+    if (!firstBatch || !firstBatch[prefix + "_m"] || !firstBatch[prefix + "_0"]) return null;
+    var meta = JSON.parse(firstBatch[prefix + "_m"]);
+    var n = Number(meta && meta.n) || 0;
+    if (n <= 0 || n > CACHE_MAX_CHUNKS_) return null;
+    var raw = String(firstBatch[prefix + "_0"]);
+    if (n > 1) {
+      var extraKeys = [];
+      for (var i = 1; i < n; i++) extraKeys.push(prefix + "_" + i);
+      var extraBatch = cache.getAll(extraKeys);
+      for (var j = 1; j < n; j++) {
+        var part = extraBatch && extraBatch[prefix + "_" + j];
+        if (!part) return null;
+        raw += String(part);
+      }
+    }
+    var parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeCachedSheetRows_(sheetName, rows) {
+  if (BYPASS_SCRIPT_CACHE_) return;
+  var cache = getScriptCacheSafe_();
+  if (!cache) return;
+  try {
+    var raw = JSON.stringify(rows || []);
+    if (raw.length > CACHE_MAX_CHUNK_ * CACHE_MAX_CHUNKS_) return;
+    var ver = getCacheVersion_(cache, sheetName);
+    var prefix = "simv2_sh_" + sheetName + "_v" + ver;
+    var chunks = [];
+    for (var i = 0; i < raw.length; i += CACHE_MAX_CHUNK_) {
+      chunks.push(raw.slice(i, i + CACHE_MAX_CHUNK_));
+    }
+    if (chunks.length === 0) chunks.push("[]");
+    var payloadMap = {};
+    payloadMap["simv2_ver_" + sheetName] = ver;
+    payloadMap[prefix + "_m"] = JSON.stringify({ n: chunks.length });
+    for (var c = 0; c < chunks.length; c++) {
+      payloadMap[prefix + "_" + c] = chunks[c];
+    }
+    cache.putAll(payloadMap, CACHE_TTL_SEC_);
+  } catch (e) { /* ignore quota or serialization issues */ }
+}
+
 function dbGetAll_(sheetName) {
   if (DB_CACHE_[sheetName]) {
     return DB_CACHE_[sheetName];
+  }
+  var cachedRows = readCachedSheetRows_(sheetName);
+  if (cachedRows) {
+    DB_CACHE_[sheetName] = cachedRows;
+    return cachedRows;
   }
   var sh = getSheetOrInit_(sheetName);
   var headers = SHEET_SCHEMAS[sheetName];
@@ -182,6 +296,7 @@ function dbGetAll_(sheetName) {
     }
   }
   DB_CACHE_[sheetName] = rows;
+  writeCachedSheetRows_(sheetName, rows);
   return rows;
 }
 
@@ -219,6 +334,7 @@ function dbInsert_(sheetName, record) {
   range.setNumberFormat("@");
   range.setValues([rowVals]);
   clearDbCache_(sheetName);
+  bumpSheetCacheVersion_(sheetName);
   var copy = { _rowIndex: nextRow };
   for (var i = 0; i < headers.length; i++) {
     copy[headers[i]] = rowVals[i];
@@ -240,6 +356,7 @@ function dbInsertMany_(sheetName, records) {
   range.setNumberFormat("@");
   range.setValues(matrix);
   clearDbCache_(sheetName);
+  bumpSheetCacheVersion_(sheetName);
   return records;
 }
 
@@ -262,6 +379,7 @@ function dbUpdateRow_(sheetName, existingRow, patch) {
   range.setNumberFormat("@");
   range.setValues([rowVals]);
   clearDbCache_(sheetName);
+  bumpSheetCacheVersion_(sheetName);
   merged._rowIndex = existingRow._rowIndex;
   return merged;
 }
@@ -304,6 +422,7 @@ function dbReplaceAllRows_(sheetName, records) {
     range.setValues(matrix);
   }
   clearDbCache_(sheetName);
+  bumpSheetCacheVersion_(sheetName);
 }
 
 /**

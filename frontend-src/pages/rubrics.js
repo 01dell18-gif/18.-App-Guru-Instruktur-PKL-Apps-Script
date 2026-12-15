@@ -1,15 +1,17 @@
 /* Halaman Rubrik Tujuan Pembelajaran & 28 Preset Resmi — rubrics.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "rubrics", title: "Rubrik TP & 28 Preset" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "rubrics", title: "Rubrik TP & 28 Preset", skeleton: "table" });
   if (!shell) return;
 
   var state = { teacherId: "", data: null, presetsCache: null };
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat rubrik Tujuan Pembelajaran...</div></div>';
+    if (!state.data) shell.contentEl.innerHTML = SIM.skeletonHtml("table");
     try {
-      state.data = await SIM.apiCall("listRubrics", { teacherId: state.teacherId });
-      render();
+      await SIM.apiQuery("listRubrics", { teacherId: state.teacherId }, function (d) {
+        state.data = d;
+        render();
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }
@@ -23,7 +25,7 @@
       bodyHtml: '<div class="loading-box"><div class="spinner"></div><div>Memuat katalog 28 preset...</div></div>'
     });
     try {
-      if (!state.presetsCache) state.presetsCache = await SIM.apiCall("getPresets", {});
+      if (!state.presetsCache) state.presetsCache = await SIM.apiQuery("getPresets", {}, null, { revalidate: false });
       var presets = state.presetsCache.presets || [];
       var targetDudi = d.dudis.find(function (x) { return x.id === preselectedDudiId; }) || d.dudis[0] || null;
       var autoConc = targetDudi ? (targetDudi.resolvedConcentration || targetDudi.concentration || "") : "";

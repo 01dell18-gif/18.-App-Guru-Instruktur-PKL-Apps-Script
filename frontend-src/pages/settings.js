@@ -1,13 +1,13 @@
 /* Halaman Konfigurasi KKM & Penilaian — settings.html */
 (async function () {
-  var shell = await SIM.TeacherShell.mount({ activePage: "settings", title: "Konfigurasi KKM & Penilaian" });
+  var shell = await SIM.TeacherShell.mount({ activePage: "settings", title: "Konfigurasi KKM & Penilaian", skeleton: "detail" });
   if (!shell) return;
 
   async function load() {
-    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat konfigurasi penilaian...</div></div>';
     try {
-      var res = await SIM.apiCall("getConfig", {});
-      render(res);
+      await SIM.apiQuery("getConfig", {}, function (res) {
+        render(res);
+      });
     } catch (e) {
       shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
     }

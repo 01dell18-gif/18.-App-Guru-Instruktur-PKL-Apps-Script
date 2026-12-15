@@ -73,7 +73,7 @@ for (const spec of PAGES) {
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>${spec.title}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,7 +85,7 @@ ${css}
 <body${bodyClassAttr}${extraAttrs}>
   <div id="app-root">
     <div class="loading-box" style="min-height:60vh">
-      <div class="spinner"></div>
+      <div class="morph-loader"></div>
       <div>Memuat SIM-Nilai PKL SMK...</div>
     </div>
   </div>
