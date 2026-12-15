@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Sistem & Reset — SIM-Nilai PKL SMK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+/* SIM-Nilai PKL SMK (Panduan Revisi 27 Agustus 2026)
+ * Design System — Blue-White-Green Palette, 1.5px Input Borders, Responsive Shell & A4 Print
+ */
+
+:root {
+  --bg: #f3f8fc;
+  --surface: #ffffff;
+  --surface-soft: #f8fbfe;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+  --border: #cbd5e1;
+  --border-soft: #e2ecf4;
+  --input-border: #7ea6b5;
+  --brand-dark: #075985;
+  --brand: #0369a1;
+  --brand-light: #e0f2fe;
+  --teal: #0f766e;
+  --teal-light: #ccfbf1;
+  --emerald: #059669;
+  --emerald-light: #d1fae5;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --rose: #e11d48;
+  --rose-light: #ffe4e6;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(7, 89, 133, 0.08);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.14);
+  --sidebar-w: 272px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.page-gradient {
+  background: linear-gradient(145deg, #e0f2fe 0%, #f8fafc 46%, #dcfce7 100%);
+  min-height: 100vh;
+}
+
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; display: block; }
+
+/* Typography */
+h1, h2, h3, h4 { margin: 0; font-weight: 800; color: var(--ink); letter-spacing: -0.015em; }
+.text-muted { color: var(--ink-muted); }
+.text-subtle { color: var(--ink-subtle); }
+.text-xs { font-size: 12px; }
+.text-sm { font-size: 13px; }
+.text-base { font-size: 14px; }
+.text-lg { font-size: 17px; }
+.text-xl { font-size: 20px; }
+.text-2xl { font-size: 24px; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Inputs — WAJIB border 1.5px solid #7ea6b5 sesuai Catatan.md */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="url"],
+input[type="tel"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1.5px solid var(--input-border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.16);
+}
+
+input:disabled, select:disabled, textarea:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+label.field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 5px;
+}
+.field-hint { font-size: 11.5px; color: var(--ink-subtle); margin-top: 4px; }
+.field-group { margin-bottom: 14px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  text-decoration: none !important;
+  line-height: 1.25;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-sm { font-size: 12px; padding: 6px 11px; border-radius: 8px; }
+.btn-xs { font-size: 11.5px; padding: 4px 9px; border-radius: 7px; }
+.btn-lg { font-size: 14.5px; padding: 12px 20px; border-radius: 12px; }
+.btn-block { width: 100%; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #075985 0%, #0369a1 55%, #0f766e 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.22);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+
+.btn-emerald {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+}
+.btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+.btn-outline {
+  background: #ffffff;
+  color: #0c4a6e;
+  border-color: var(--input-border);
+}
+.btn-outline:hover:not(:disabled) { background: #f0f9ff; border-color: var(--brand); }
+
+.btn-ghost {
+  background: transparent;
+  color: #334155;
+  border-color: transparent;
+}
+.btn-ghost:hover:not(:disabled) { background: #e2e8f0; }
+
+.btn-danger {
+  background: #e11d48;
+  color: #ffffff;
+}
+.btn-danger:hover:not(:disabled) { background: #be123c; }
+
+.btn-danger-outline {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fda4af;
+}
+.btn-danger-outline:hover:not(:disabled) { background: #ffe4e6; }
+
+.btn-amber {
+  background: #d97706;
+  color: #ffffff;
+}
+.btn-amber:hover:not(:disabled) { background: #b45309; }
+
+/* Badges & Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.badge-blue { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+.badge-teal { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+.badge-emerald { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+.badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+.badge-red, .badge-rose { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+.badge-slate { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.badge-purple { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+
+/* Cards & Panels */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+}
+.card-compact { padding: 14px 16px; }
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hero-banner {
+  background: linear-gradient(125deg, #075985 0%, #0369a1 45%, #0f766e 80%, #059669 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-md);
+}
+.hero-banner h1, .hero-banner h2, .hero-banner h3 { color: #ffffff; }
+
+.alert {
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 13px;
+  border: 1px solid transparent;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.alert-info { background: #f0f9ff; border-color: #bae6fd; color: #0c4a6e; }
+.alert-success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.alert-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.alert-danger { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+
+/* Layout Shell (Sidebar + Main) */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #075985 0%, #0c4a6e 48%, #0f5f59 100%);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  overflow-y: auto;
+  transition: transform 0.22s ease;
+  box-shadow: 4px 0 24px rgba(7, 89, 133, 0.14);
+}
+
+.sidebar-brand {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.sidebar-brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 3px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sidebar-brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sidebar-brand-title { font-size: 14px; font-weight: 800; color: #ffffff; line-height: 1.2; }
+.sidebar-brand-sub { font-size: 11px; color: #bae6fd; margin-top: 2px; line-height: 1.2; }
+
+/* Sidebar Profile Card: HANYA role badge + nama (aturan Catatan.md) */
+.sidebar-profile {
+  margin: 12px 12px 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidebar-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sidebar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 6px 10px 16px;
+}
+.nav-group { margin-bottom: 6px; }
+.nav-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #bae6fd;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.nav-group-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.nav-group-items { padding: 2px 0 4px; display: flex; flex-direction: column; gap: 3px; }
+.nav-group.collapsed .nav-group-items { display: none; }
+.nav-group-arrow { transition: transform 0.18s ease; font-size: 10px; }
+.nav-group.collapsed .nav-group-arrow { transform: rotate(-90deg); }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-link:hover { background: rgba(255, 255, 255, 0.13); color: #ffffff; }
+.nav-link.active {
+  background: #ffffff;
+  color: #075985;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.nav-ico { width: 18px; text-align: center; font-size: 14px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-main {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-topbar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, #075985, #0f766e);
+  color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.page-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 22px 24px 48px;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 35;
+}
+.sidebar-backdrop.open { display: block; }
+
+/* Grid Helpers */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.flex { display: flex; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+
+/* KPI Stat Cards */
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kpi-label { font-size: 12px; font-weight: 700; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi-value { font-size: 26px; font-weight: 800; color: #075985; line-height: 1.15; }
+.kpi-sub { font-size: 12px; color: var(--ink-muted); }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: #ffffff;
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.data-table th {
+  background: #f0f7fc;
+  color: #0c4a6e;
+  font-weight: 800;
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1.5px solid #cbd5e1;
+  white-space: nowrap;
+  font-size: 12px;
+}
+table.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf2f7;
+  vertical-align: top;
+}
+table.data-table tbody tr:hover { background: #f8fbfe; }
+table.data-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Tabs */
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--border-soft);
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+}
+.tab-btn {
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover { background: #e0f2fe; color: #075985; }
+.tab-btn.active {
+  background: linear-gradient(135deg, #075985, #0f766e);
+  color: #ffffff;
+}
+
+/* Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0369a1, #059669);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Tri-State 0/1 Toggle Buttons */
+.tristate-group { display: inline-flex; gap: 6px; }
+.tristate-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tristate-btn.active-1 {
+  background: #059669;
+  border-color: #047857;
+  color: #ffffff;
+}
+.tristate-btn.active-0 {
+  background: #e11d48;
+  border-color: #be123c;
+  color: #ffffff;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(2px);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.modal-card {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-card.modal-lg { max-width: 860px; }
+.modal-card.modal-xl { max-width: 1080px; }
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f8fbfe;
+}
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  background: #f8fbfe;
+}
+
+/* Toast Notifications */
+#toast-stack {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 390px;
+  width: calc(100vw - 36px);
+  pointer-events: none;
+}
+.toast-item {
+  pointer-events: auto;
+  padding: 12px 15px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  animation: toastIn 0.2s ease;
+}
+.toast-success { background: #047857; }
+.toast-error { background: #be123c; }
+.toast-warning { background: #b45309; }
+.toast-info { background: #0369a1; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Signature Pad */
+.sig-wrap {
+  border: 1.5px dashed var(--input-border);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+}
+.sig-canvas {
+  width: 100%;
+  height: 150px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  touch-action: none;
+  cursor: crosshair;
+  display: block;
+}
+
+/* Loading Spinner */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #bae6fd;
+  border-top-color: #0369a1;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  gap: 12px;
+  color: var(--ink-muted);
+}
+
+/* Segmented Toggle Switch (Upload Drive <-> Tautan URL) */
+.seg-switch {
+  display: inline-flex;
+  background: #e2ecf4;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg-switch button {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+}
+.seg-switch button.active {
+  background: #ffffff;
+  color: #075985;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+/* Print Document Sheet (A4 Preview & @media print) */
+.print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #075985;
+  color: #ffffff;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+}
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 20px auto 36px;
+  background: #ffffff;
+  color: #000000;
+  padding: 14mm 15mm;
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.14);
+  font-family: "Arial Narrow", Arial, "Segoe UI", sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.4;
+}
+.a4-sheet.landscape {
+  width: 297mm;
+  min-height: 210mm;
+}
+.a4-sheet table.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 12px;
+  font-size: 10.5pt;
+}
+.a4-sheet table.doc-table th,
+.a4-sheet table.doc-table td {
+  border: 1px solid #1e293b;
+  padding: 5px 7px;
+  vertical-align: top;
+}
+.a4-sheet table.doc-table th {
+  background: #e2e8f0;
+  font-weight: 700;
+  text-align: center;
+}
+.doc-kop {
+  text-align: center;
+  border-bottom: 3px double #000;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.doc-kop img {
+  width: 100%;
+  max-height: 38mm;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.doc-sign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+  page-break-inside: avoid;
+}
+.doc-sign-box {
+  text-align: center;
+  font-size: 10.5pt;
+}
+.doc-sign-img {
+  height: 58px;
+  object-fit: contain;
+  margin: 6px auto;
+}
+.page-break-before { page-break-before: always; break-before: page; }
+.avoid-break { page-break-inside: avoid; break-inside: avoid; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .app-sidebar { transform: translateX(-100%); }
+  .app-sidebar.open { transform: translateX(0); }
+  .app-main { margin-left: 0; }
+  .mobile-topbar { display: flex; }
+  .page-container { padding: 16px 14px 40px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .a4-sheet, .a4-sheet.landscape { width: 100%; min-height: auto; margin: 0; padding: 14px; box-shadow: none; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body.print-landscape { }
+  body { background: #ffffff !important; }
+  .no-print, .print-toolbar, .app-sidebar, .mobile-topbar, #toast-stack { display: none !important; }
+  .a4-sheet, .a4-sheet.landscape {
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app-root">
+    <div class="loading-box" style="min-height:60vh">
+      <div class="spinner"></div>
+      <div>Memuat SIM-Nilai PKL SMK...</div>
+    </div>
+  </div>
+  <script>
+/* SIM-Nilai PKL SMK (Panduan Revisi 27 Agustus 2026)
+ * Core Frontend Runtime: Dual-Host GAS/External Fetch, Auth Tokens,
+ * Drive Image Fallback, TeacherShell, SignaturePad, Modals, Excel & Word (.doc)
+ */
+
+(function (global) {
+  "use strict";
+
+  var CONFIG = {
+    DEFAULT_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxbw-ZMyIl1AJ5Ve_ZCgOKiX6YL8zObif1iMRdYo1FbgCsUFNXqWYu3lSaBzwaPgUs5/exec",
+    DEFAULT_LOGO_URL: "https://drive.google.com/file/d/1_4m0lkw99HvxaPXvOhy0UOudoPmiIRc-/view?usp=drive_link",
+    DEFAULT_LETTERHEAD_URL: "https://drive.google.com/file/d/1vJK6bToB_nc631DX6leYeLRJpwzg8jMy/view?usp=drive_link",
+    DEFAULT_SCHOOL_NAME: "SMK Negeri 1 Klungkung",
+    BRANDING_DISABLED: "NONE",
+    GAS_EDITOR_URL: "https://script.google.com/u/0/home/projects/1THEWg_axk7e8zqUbN2P-E2JUoTopHRYN2yHho4z13tPNsQA_Y5wcwJ3j/edit",
+    SPREADSHEET_URL: "https://docs.google.com/spreadsheets/d/1jEXIysMoRSsctJIoGyM3rnwtZ2us4ZO9A7yzqOlIAnQ/edit?usp=sharing"
+  };
+
+  var STORAGE_KEYS = {
+    GAS_URL: "sim_pkl_gas_url",
+    TEACHER_TOKEN: "sim_pkl_teacher_token",
+    TEACHER_USER: "sim_pkl_teacher_user",
+    SCHOOL_CACHE: "sim_pkl_school_cache",
+    AI_GATE_TOKEN: "sim_pkl_ai_gate_token",
+    DUDI_TOKEN: "sim_pkl_dudi_token",
+    DUDI_ACCESS_SLUG: "sim_pkl_dudi_slug",
+    STUDENT_TOKEN: "sim_pkl_student_token"
+  };
+
+  function escapeHtml(raw) {
+    if (raw === null || raw === undefined) return "";
+    return String(raw)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getQueryParam(name) {
+    try {
+      return new URLSearchParams(window.location.search).get(name) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function isValidGasExecUrl(url) {
+    var s = String(url || "").trim();
+    return /^https:\/\/script\.google\.com\/(macros\/s|a\/macros\/[^/]+\/s)\/[A-Za-z0-9_-]+\/(exec|dev)$/i.test(s);
+  }
+
+  function getWebAppUrl() {
+    var qApi = getQueryParam("api");
+    if (qApi && isValidGasExecUrl(qApi)) {
+      try { localStorage.setItem(STORAGE_KEYS.GAS_URL, qApi.trim()); } catch (e) {}
+      return qApi.trim();
+    }
+    try {
+      var saved = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+      if (saved && isValidGasExecUrl(saved)) return saved.trim();
+    } catch (e) {}
+    return CONFIG.DEFAULT_WEB_APP_URL;
+  }
+
+  function setWebAppUrl(url) {
+    var clean = String(url || "").trim();
+    if (!clean) {
+      try { localStorage.removeItem(STORAGE_KEYS.GAS_URL); } catch (e) {}
+      return CONFIG.DEFAULT_WEB_APP_URL;
+    }
+    if (!isValidGasExecUrl(clean)) {
+      throw new Error("URL Web App Apps Script harus berakhiran /exec (contoh: https://script.google.com/macros/s/.../exec).");
+    }
+    try { localStorage.setItem(STORAGE_KEYS.GAS_URL, clean); } catch (e) {}
+    return clean;
+  }
+
+  function isRunningInsideGas() {
+    return typeof window !== "undefined" &&
+      typeof window.google !== "undefined" &&
+      window.google &&
+      window.google.script &&
+      window.google.script.run;
+  }
+
+  var MEM_STORE = {};
+  var STORAGE_BLOCKED = false;
+  try {
+    localStorage.setItem("__sim_probe__", "1");
+    localStorage.removeItem("__sim_probe__");
+  } catch (e) {
+    STORAGE_BLOCKED = true;
+  }
+
+  function safeGet(storage, key) {
+    try { return storage.getItem(key) || MEM_STORE[key] || ""; } catch (e) { return MEM_STORE[key] || ""; }
+  }
+  function safeSet(storage, key, val) {
+    if (val) MEM_STORE[key] = val; else delete MEM_STORE[key];
+    try { if (val) storage.setItem(key, val); else storage.removeItem(key); } catch (e) { STORAGE_BLOCKED = true; }
+  }
+
+  function todayLocalIso() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  // Auth Token Storage Helpers (tahan iframe ketat Google Sites via in-memory fallback)
+  var Auth = {
+    isStorageBlocked: function () { return STORAGE_BLOCKED; },
+    getToken: function () { return safeGet(localStorage, STORAGE_KEYS.TEACHER_TOKEN); },
+    setSession: function (token, user, school) {
+      if (token) safeSet(localStorage, STORAGE_KEYS.TEACHER_TOKEN, token);
+      if (user) safeSet(localStorage, STORAGE_KEYS.TEACHER_USER, JSON.stringify(user));
+      if (school) safeSet(localStorage, STORAGE_KEYS.SCHOOL_CACHE, JSON.stringify(school));
+    },
+    getCachedUser: function () {
+      try { return JSON.parse(safeGet(localStorage, STORAGE_KEYS.TEACHER_USER) || "null"); } catch (e) { return null; }
+    },
+    getCachedSchool: function () {
+      try { return JSON.parse(safeGet(localStorage, STORAGE_KEYS.SCHOOL_CACHE) || "null"); } catch (e) { return null; }
+    },
+    clearTeacher: function () {
+      safeSet(localStorage, STORAGE_KEYS.TEACHER_TOKEN, "");
+      safeSet(localStorage, STORAGE_KEYS.TEACHER_USER, "");
+      safeSet(sessionStorage, STORAGE_KEYS.AI_GATE_TOKEN, "");
+    },
+    getAiGateToken: function () { return safeGet(sessionStorage, STORAGE_KEYS.AI_GATE_TOKEN); },
+    setAiGateToken: function (t) { safeSet(sessionStorage, STORAGE_KEYS.AI_GATE_TOKEN, t || ""); },
+    getDudiToken: function () { return safeGet(sessionStorage, STORAGE_KEYS.DUDI_TOKEN); },
+    setDudiToken: function (t, slug) {
+      safeSet(sessionStorage, STORAGE_KEYS.DUDI_TOKEN, t || "");
+      if (slug) safeSet(sessionStorage, STORAGE_KEYS.DUDI_ACCESS_SLUG, slug);
+    },
+    clearDudi: function () { safeSet(sessionStorage, STORAGE_KEYS.DUDI_TOKEN, ""); },
+    getStudentToken: function () { return safeGet(sessionStorage, STORAGE_KEYS.STUDENT_TOKEN); },
+    setStudentToken: function (t) { safeSet(sessionStorage, STORAGE_KEYS.STUDENT_TOKEN, t || ""); },
+    clearStudent: function () { safeSet(sessionStorage, STORAGE_KEYS.STUDENT_TOKEN, ""); }
+  };
+
+  // Toast System
+  function ensureToastStack() {
+    var el = document.getElementById("toast-stack");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "toast-stack";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function toast(message, type, durationMs) {
+    var stack = ensureToastStack();
+    var item = document.createElement("div");
+    item.className = "toast-item toast-" + (type || "info");
+    item.innerHTML = '<span>' + escapeHtml(message) + '</span><button type="button" style="background:none;border:0;color:#fff;font-weight:800;cursor:pointer;font-size:15px;line-height:1">&times;</button>';
+    item.querySelector("button").onclick = function () { item.remove(); };
+    stack.appendChild(item);
+    setTimeout(function () { if (item.parentNode) item.remove(); }, durationMs || 4500);
+  }
+
+  // Modal System
+  function closeModal(id) {
+    var el = id ? document.getElementById(id) : document.querySelector(".modal-backdrop:last-of-type");
+    if (el) el.remove();
+  }
+
+  function openModal(opts) {
+    var modalId = opts.id || ("modal_" + Date.now());
+    var existing = document.getElementById(modalId);
+    if (existing) existing.remove();
+    var backdrop = document.createElement("div");
+    backdrop.className = "modal-backdrop";
+    backdrop.id = modalId;
+    var sizeCls = opts.size === "xl" ? "modal-xl" : (opts.size === "lg" ? "modal-lg" : "");
+    backdrop.innerHTML =
+      '<div class="modal-card ' + sizeCls + '" role="dialog" aria-modal="true">' +
+        '<div class="modal-head">' +
+          '<h3 class="text-lg">' + escapeHtml(opts.title || "Dialog") + '</h3>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-modal-close="1" aria-label="Tutup">&times;</button>' +
+        '</div>' +
+        '<div class="modal-body">' + (opts.bodyHtml || "") + '</div>' +
+        (opts.footerHtml ? '<div class="modal-foot">' + opts.footerHtml + '</div>' : '') +
+      '</div>';
+
+    backdrop.addEventListener("click", function (ev) {
+      if (ev.target === backdrop && opts.closeOnBackdrop !== false) backdrop.remove();
+      if (ev.target.closest && ev.target.closest("[data-modal-close]")) backdrop.remove();
+    });
+    document.body.appendChild(backdrop);
+    if (typeof opts.onMount === "function") opts.onMount(backdrop);
+    return backdrop;
+  }
+
+  function confirmDialog(title, message, confirmLabel, danger) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var modal = openModal({
+        title: title || "Konfirmasi",
+        bodyHtml: '<p style="margin:0;color:#334155;white-space:pre-line">' + escapeHtml(message) + '</p>',
+        footerHtml:
+          '<button type="button" class="btn btn-outline" data-act="cancel">Batal</button>' +
+          '<button type="button" class="btn ' + (danger ? 'btn-danger' : 'btn-primary') + '" data-act="ok">' + escapeHtml(confirmLabel || "Ya, Lanjutkan") + '</button>',
+        onMount: function (el) {
+          el.querySelector('[data-act="cancel"]').onclick = function () { settled = true; el.remove(); resolve(false); };
+          el.querySelector('[data-act="ok"]').onclick = function () { settled = true; el.remove(); resolve(true); };
+          el.addEventListener("click", function (ev) {
+            if (!settled && (ev.target === el || (ev.target.closest && ev.target.closest("[data-modal-close]")))) {
+              settled = true;
+              resolve(false);
+            }
+          });
+        }
+      });
+    });
+  }
+
+  function openGasConfigModal(errorHint) {
+    var cur = getWebAppUrl();
+    openModal({
+      id: "gas-config-modal",
+      title: "Konfigurasi Koneksi Google Apps Script (/exec)",
+      size: "lg",
+      bodyHtml:
+        (errorHint ? '<div class="alert alert-warning mb-4"><div><strong>Koneksi Backend Belum Terotorisasi / Gagal:</strong><br>' + escapeHtml(errorHint) + '</div></div>' : '') +
+        '<div class="alert alert-info mb-4"><div>' +
+          '<strong>Panduan Aktivasi 1x di Google Apps Script Editor:</strong>' +
+          '<ol style="margin:6px 0 0 18px;padding:0;font-size:12.5px">' +
+            '<li>Buka <a href="' + CONFIG.GAS_EDITOR_URL + '" target="_blank" rel="noopener">Project Apps Script Anda ↗</a>.</li>' +
+            '<li>Di menu atas, pilih fungsi <code>setupDanSeedAwal</code> (atau <code>setupSheets</code>) lalu klik <strong>Jalankan</strong> → beri izin akses Spreadsheet &amp; Drive.</li>' +
+            '<li>Klik <strong>Terapkan (Deploy)</strong> → <strong>Kelola penerapan</strong> (atau <strong>Deployment Baru</strong> → Aplikasi Web) → Jalankan sebagai: <strong>Saya (Me)</strong>, Yang memiliki akses: <strong>Siapa saja (Anyone)</strong> → salin URL <code>.../exec</code> lalu tempel di bawah.</li>' +
+          '</ol>' +
+        '</div></div>' +
+        '<div class="field-group">' +
+          '<label class="field-label">URL Web App Google Apps Script (berakhiran /exec)</label>' +
+          '<input type="url" id="gas-url-input" value="' + escapeHtml(cur) + '" placeholder="https://script.google.com/macros/s/.../exec">' +
+          '<div class="field-hint">Disimpan di browser ini (override lokal). Kosongkan untuk kembali ke URL bawaan.</div>' +
+        '</div>' +
+        '<div id="gas-ping-status" class="text-sm"></div>',
+      footerHtml:
+        '<button type="button" class="btn btn-outline" id="btn-test-gas-ping">Uji Koneksi (Ping)</button>' +
+        '<button type="button" class="btn btn-primary" id="btn-save-gas-url">Simpan &amp; Muat Ulang</button>',
+      onMount: function (m) {
+        var inp = m.querySelector("#gas-url-input");
+        var st = m.querySelector("#gas-ping-status");
+        m.querySelector("#btn-test-gas-ping").onclick = async function () {
+          var u = inp.value.trim();
+          if (!isValidGasExecUrl(u)) {
+            st.innerHTML = '<span class="badge badge-red">Format URL tidak valid (harus https://script.google.com/macros/s/.../exec)</span>';
+            return;
+          }
+          st.innerHTML = '<span class="badge badge-blue">Menguji ping ke Apps Script...</span>';
+          try {
+            var r = await fetch(u + "?action=ping&_t=" + Date.now(), { redirect: "follow" });
+            var txt = await r.text();
+            var j = JSON.parse(txt);
+            if (j && j.ok) {
+              st.innerHTML = '<span class="badge badge-emerald">TERHUBUNG! ' + escapeHtml(j.data.service + " v" + j.data.version) + '</span>';
+            } else {
+              st.innerHTML = '<span class="badge badge-red">Error: ' + escapeHtml(j.error || "Respons tidak valid") + '</span>';
+            }
+          } catch (e) {
+            st.innerHTML = '<span class="badge badge-red">Gagal: Endpoint mengembalikan HTML / 403. Pastikan izin Apps Script sudah diotorisasi &amp; akses "Siapa saja (Anyone)".</span>';
+          }
+        };
+        m.querySelector("#btn-save-gas-url").onclick = function () {
+          try {
+            setWebAppUrl(inp.value.trim());
+            toast("URL Web App Apps Script berhasil disimpan.", "success");
+            m.remove();
+            window.location.reload();
+          } catch (e) {
+            toast(e.message, "error");
+          }
+        };
+      }
+    });
+  }
+
+  // Dual-Host API Caller
+  var gasWarnShown = false;
+  async function apiCall(action, payload, opts) {
+    opts = opts || {};
+    var authObj = {
+      token: opts.noAuth ? "" : Auth.getToken(),
+      aiGateToken: Auth.getAiGateToken(),
+      dudiToken: Auth.getDudiToken(),
+      studentToken: Auth.getStudentToken()
+    };
+
+    if (isRunningInsideGas()) {
+      return new Promise(function (resolve, reject) {
+        window.google.script.run
+          .withSuccessHandler(function (res) {
+            if (!res || !res.ok) {
+              var err = new Error((res && res.error) || "Permintaan gagal.");
+              err.status = (res && res.status) || 500;
+              reject(err);
+            } else {
+              resolve(res.data);
+            }
+          })
+          .withFailureHandler(function (e) {
+            reject(new Error((e && e.message) || "Gagal terhubung ke Apps Script."));
+          })
+          .handleRpcRequest(action, payload || {}, authObj);
+      });
+    }
+
+    var baseUrl = getWebAppUrl();
+    if (!baseUrl || !isValidGasExecUrl(baseUrl)) {
+      if (!opts.silent) openGasConfigModal("URL Web App Google Apps Script belum disetel.");
+      throw new Error("URL Web App Google Apps Script belum valid.");
+    }
+
+    var timeoutMs = opts.timeoutMs || 40000;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+
+    try {
+      var res = await fetch(baseUrl + "?_t=" + Date.now(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
+        signal: controller.signal,
+        body: JSON.stringify({
+          action: action,
+          payload: payload || {},
+          auth: authObj
+        })
+      });
+      clearTimeout(timer);
+
+      var text = await res.text();
+      var parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (parseErr) {
+        var htmlHint = "Server Apps Script mengembalikan halaman HTML (HTTP " + res.status + "), biasanya karena Web App belum diotorisasi atau akses belum disetel ke 'Siapa saja (Anyone)'.";
+        if (!opts.silent && !gasWarnShown) {
+          gasWarnShown = true;
+          openGasConfigModal(htmlHint);
+        }
+        var eHtml = new Error(htmlHint);
+        eHtml.status = res.status || 502;
+        eHtml.isGasAuthIssue = true;
+        throw eHtml;
+      }
+
+      if (!parsed || !parsed.ok) {
+        var status = (parsed && parsed.status) || res.status || 500;
+        var err = new Error((parsed && parsed.error) || "Terjadi kesalahan pada server.");
+        err.status = status;
+        if (status === 401 && !opts.skipAuthRedirect) {
+          if (opts.portalType === "DUDI") {
+            Auth.clearDudi();
+          } else if (opts.portalType === "STUDENT") {
+            Auth.clearStudent();
+          } else if (Auth.getToken() && !opts.noAuth) {
+            Auth.clearTeacher();
+            if (!/login\.html|index\.html|portal-/i.test(window.location.pathname)) {
+              toast("Sesi login berakhir. Mengalihkan ke halaman masuk...", "warning");
+              setTimeout(function () { window.location.href = "login.html"; }, 900);
+            }
+          }
+        }
+        throw err;
+      }
+      return parsed.data;
+    } catch (err) {
+      clearTimeout(timer);
+      if (err.name === "AbortError") {
+        throw new Error("Koneksi ke Google Apps Script melebihi batas waktu (" + Math.round(timeoutMs / 1000) + " detik). Silakan coba lagi.");
+      }
+      throw err;
+    }
+  }
+
+  // Google Drive Image Fallback Helpers
+  function extractDriveId(raw) {
+    var s = String(raw || "").trim();
+    if (!s || s === CONFIG.BRANDING_DISABLED) return "";
+    var m = s.match(/\/file\/d\/([A-Za-z0-9_-]{10,120})/) ||
+            s.match(/\/d\/([A-Za-z0-9_-]{10,120})/) ||
+            s.match(/[?&]id=([A-Za-z0-9_-]{10,120})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{20,80}$/.test(s)) return s;
+    return "";
+  }
+
+  function buildImageCandidates(rawUrl, fallbackDefaultUrl, size) {
+    var s = String(rawUrl || "").trim();
+    if (s === CONFIG.BRANDING_DISABLED) return [];
+    var target = s || fallbackDefaultUrl || "";
+    if (!target) return [];
+    if (target.indexOf("data:image/") === 0) return [target];
+    var id = extractDriveId(target);
+    if (id) {
+      var sz = size || "w1200";
+      return [
+        "https://drive.google.com/thumbnail?id=" + id + "&sz=" + sz,
+        "https://lh3.googleusercontent.com/d/" + id + "=w1200",
+        "https://drive.google.com/uc?export=view&id=" + id
+      ];
+    }
+    return [target];
+  }
+
+  global.__imgFallback = function (imgEl) {
+    try {
+      var list = JSON.parse(imgEl.getAttribute("data-fallbacks") || "[]");
+      var idx = Number(imgEl.getAttribute("data-fb-idx") || "0") + 1;
+      if (idx < list.length) {
+        imgEl.setAttribute("data-fb-idx", String(idx));
+        imgEl.src = list[idx];
+      } else {
+        var onFailId = imgEl.getAttribute("data-onfail-show");
+        imgEl.style.display = "none";
+        if (onFailId) {
+          var fb = document.getElementById(onFailId);
+          if (fb) fb.style.display = "block";
+        }
+      }
+    } catch (e) {
+      imgEl.style.display = "none";
+    }
+  };
+
+  function renderDriveImg(rawUrl, opts) {
+    opts = opts || {};
+    var cands = buildImageCandidates(rawUrl, opts.defaultUrl, opts.size);
+    if (cands.length === 0) return opts.emptyHtml || "";
+    var alt = escapeHtml(opts.alt || "");
+    var cls = escapeHtml(opts.className || "");
+    var style = escapeHtml(opts.style || "");
+    var onFail = opts.onFailShowId ? ' data-onfail-show="' + escapeHtml(opts.onFailShowId) + '"' : "";
+    return '<img src="' + escapeHtml(cands[0]) + '" alt="' + alt + '" class="' + cls + '" style="' + style + '" data-fb-idx="0" data-fallbacks="' + escapeHtml(JSON.stringify(cands)) + '"' + onFail + ' onerror="window.__imgFallback(this)">';
+  }
+
+  function renderBrandLogo(logoUrl, sizePx) {
+    var sz = sizePx || 40;
+    var fbId = "logo_fb_" + Math.random().toString(36).slice(2, 8);
+    var img = renderDriveImg(logoUrl, {
+      defaultUrl: CONFIG.DEFAULT_LOGO_URL,
+      size: "w400",
+      alt: "Logo Sekolah",
+      style: "width:" + sz + "px;height:" + sz + "px;object-fit:contain",
+      onFailShowId: fbId
+    });
+    if (!img) {
+      return '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:10px;background:linear-gradient(135deg,#075985,#059669);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:' + Math.round(sz * 0.36) + 'px">PKL</div>';
+    }
+    return img + '<div id="' + fbId + '" style="display:none;width:' + sz + 'px;height:' + sz + 'px;border-radius:10px;background:linear-gradient(135deg,#075985,#059669);color:#fff;font-weight:800;line-height:' + sz + 'px;text-align:center;font-size:' + Math.round(sz * 0.36) + 'px">PKL</div>';
+  }
+
+  // INVARIAN Catatan.md: Bila Kop Surat gambar aktif, JANGAN duplikasi teks nama sekolah!
+  function renderPrintLetterhead(school, embeddedDataUri) {
+    var rawKop = school && school.letterheadUrl !== undefined ? school.letterheadUrl : CONFIG.DEFAULT_LETTERHEAD_URL;
+    if (rawKop === CONFIG.BRANDING_DISABLED) {
+      return '<div class="doc-kop">' +
+        '<div style="font-size:15pt;font-weight:700;text-transform:uppercase">' + escapeHtml((school && school.schoolName) || CONFIG.DEFAULT_SCHOOL_NAME) + '</div>' +
+        (school && school.schoolAddress ? '<div style="font-size:10pt">' + escapeHtml(school.schoolAddress) + '</div>' : '') +
+      '</div>';
+    }
+    if (embeddedDataUri) {
+      return '<div class="doc-kop"><img src="' + embeddedDataUri + '" alt="Kop Surat Sekolah"></div>';
+    }
+    var fbId = "kop_fb_" + Math.random().toString(36).slice(2, 8);
+    var img = renderDriveImg(rawKop, {
+      defaultUrl: CONFIG.DEFAULT_LETTERHEAD_URL,
+      size: "w1600",
+      alt: "Kop Surat Sekolah",
+      onFailShowId: fbId
+    });
+    return '<div class="doc-kop">' + img +
+      '<div id="' + fbId + '" style="display:none">' +
+        '<div style="font-size:15pt;font-weight:700;text-transform:uppercase">' + escapeHtml((school && school.schoolName) || CONFIG.DEFAULT_SCHOOL_NAME) + '</div>' +
+        (school && school.schoolAddress ? '<div style="font-size:10pt">' + escapeHtml(school.schoolAddress) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  // Image Compressor & File Reader
+  function compressImageFileToDataUri(file, maxW, maxH, quality) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error("File tidak ditemukan."));
+      if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) {
+        return reject(new Error("Format SVG tidak diperbolehkan demi keamanan. Gunakan PNG, JPG, atau WebP."));
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Gagal membaca file.")); };
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("File bukan gambar yang valid.")); };
+        img.onload = function () {
+          var w = img.width, h = img.height;
+          var mw = maxW || 1200, mh = maxH || 1200;
+          if (w > mw || h > mh) {
+            var ratio = Math.min(mw / w, mh / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          var isPng = file.type === "image/png";
+          if (!isPng) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          var outMime = isPng ? "image/png" : "image/jpeg";
+          resolve(canvas.toDataURL(outMime, quality || 0.85));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function fileToDataUri(file, maxBytes) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error("File kosong."));
+      if (/svg|html|javascript/i.test(file.type) || /\.(svg|html?|js)$/i.test(file.name)) {
+        return reject(new Error("Tipe file tidak diizinkan demi keamanan."));
+      }
+      var limit = maxBytes || (4 * 1024 * 1024);
+      if (file.size > limit) {
+        return reject(new Error("Ukuran file melebihi batas maksimal " + Math.round(limit / 1024 / 1024) + " MB."));
+      }
+      if (file.type && file.type.indexOf("image/") === 0 && file.type !== "image/gif") {
+        return compressImageFileToDataUri(file, 1400, 1400, 0.84).then(resolve, reject);
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Gagal membaca file.")); };
+      reader.onload = function (ev) { resolve(ev.target.result); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // SignaturePad Component
+  function createSignaturePad(container, opts) {
+    opts = opts || {};
+    var currentUrl = opts.initialUrl || "";
+    var onChange = opts.onChange || function () {};
+    var uid = "sig_" + Math.random().toString(36).slice(2, 8);
+
+    container.innerHTML =
+      '<div class="sig-wrap">' +
+        '<div id="' + uid + '_prev" class="mb-2" style="' + (currentUrl ? '' : 'display:none') + '">' +
+          '<div class="text-xs text-subtle mb-1">Pratinjau Tanda Tangan Tersimpan:</div>' +
+          '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:inline-block">' +
+            (currentUrl ? renderDriveImg(currentUrl, { size: "w600", style: "height:64px;object-fit:contain" }) : '') +
+          '</div>' +
+        '</div>' +
+        '<canvas id="' + uid + '_cv" class="sig-canvas" width="560" height="160"></canvas>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mt-2">' +
+          '<div class="flex flex-wrap gap-2">' +
+            '<button type="button" class="btn btn-outline btn-xs" id="' + uid + '_clear">Bersihkan Kanvas</button>' +
+            '<label class="btn btn-outline btn-xs" style="margin:0;cursor:pointer">Upload PNG/JPG<input type="file" id="' + uid + '_file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>' +
+          '</div>' +
+          '<button type="button" class="btn btn-danger-outline btn-xs" id="' + uid + '_remove">Hapus TTD</button>' +
+        '</div>' +
+      '</div>';
+
+    var cv = container.querySelector("#" + uid + "_cv");
+    var ctx = cv.getContext("2d");
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    var drawing = false;
+    var dirty = false;
+
+    function getPt(e) {
+      var rect = cv.getBoundingClientRect();
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      var cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+      return { x: cx * (cv.width / rect.width), y: cy * (cv.height / rect.height) };
+    }
+    function start(e) {
+      e.preventDefault();
+      drawing = true;
+      var p = getPt(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+    function move(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      var p = getPt(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      dirty = true;
+    }
+    function end() {
+      if (!drawing) return;
+      drawing = false;
+      if (dirty) {
+        currentUrl = cv.toDataURL("image/png");
+        onChange(currentUrl);
+      }
+    }
+
+    cv.addEventListener("mousedown", start);
+    cv.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+    cv.addEventListener("touchstart", start, { passive: false });
+    cv.addEventListener("touchmove", move, { passive: false });
+    cv.addEventListener("touchend", end);
+
+    container.querySelector("#" + uid + "_clear").onclick = function () {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      dirty = false;
+    };
+    container.querySelector("#" + uid + "_remove").onclick = function () {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      dirty = false;
+      currentUrl = "";
+      container.querySelector("#" + uid + "_prev").style.display = "none";
+      onChange("");
+    };
+    container.querySelector("#" + uid + "_file").onchange = async function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        var uri = await compressImageFileToDataUri(f, 600, 240, 0.9);
+        currentUrl = uri;
+        dirty = false;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        var prev = container.querySelector("#" + uid + "_prev");
+        prev.style.display = "block";
+        prev.innerHTML = '<div class="text-xs text-subtle mb-1">TTD Siap Disimpan:</div><img src="' + uri + '" style="height:64px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;padding:4px;background:#fff">';
+        onChange(uri);
+        toast("Gambar tanda tangan dimuat.", "success");
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    };
+
+    return {
+      getValue: function () { return currentUrl; },
+      clear: function () { ctx.clearRect(0, 0, cv.width, cv.height); currentUrl = ""; }
+    };
+  }
+
+  // Date, URL & Clipboard Formatters
+  var MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  function formatDateId(raw) {
+    if (!raw) return "—";
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw);
+    return d.getDate() + " " + MONTHS_ID[d.getMonth()] + " " + d.getFullYear();
+  }
+  function formatDateTimeId(raw) {
+    if (!raw) return "—";
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw);
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    return formatDateId(raw) + ", " + hh + ":" + mm;
+  }
+
+  function getCurrentSiteBaseUrl(school) {
+    if (school && school.portalBaseUrl) return school.portalBaseUrl.replace(/\/+$/, "");
+    var loc = window.location;
+    if (loc.protocol === "file:") return "";
+    var dir = loc.pathname.replace(/\/[^/]*$/, "");
+    return loc.origin + dir;
+  }
+
+  function buildPortalAbsoluteUrl(relativePath, school) {
+    var base = getCurrentSiteBaseUrl(school);
+    var cleanRel = String(relativePath || "").replace(/^\/+/, "");
+    return base ? (base + "/" + cleanRel) : cleanRel;
+  }
+
+  function buildWhatsAppUrl(phone, text) {
+    var digits = String(phone || "").replace(/\D/g, "");
+    if (digits.indexOf("0") === 0) digits = "62" + digits.slice(1);
+    var base = digits ? ("https://wa.me/" + digits) : "https://wa.me/";
+    return base + "?text=" + encodeURIComponent(text || "");
+  }
+
+  async function copyToClipboard(text, label) {
+    try {
+      await navigator.clipboard.writeText(String(text));
+      toast((label || "Teks") + " berhasil disalin!", "success", 2500);
+    } catch (e) {
+      var ta = document.createElement("textarea");
+      ta.value = String(text);
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast((label || "Teks") + " berhasil disalin!", "success", 2500);
+    }
+  }
+
+  // Excel Engine (SheetJS CDN on-demand + CSV fallback)
+  var xlsxPromise = null;
+  function loadSheetJs() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (xlsxPromise) return xlsxPromise;
+    xlsxPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+      s.onload = function () { resolve(window.XLSX); };
+      s.onerror = function () { reject(new Error("Gagal memuat library SheetJS dari CDN.")); };
+      document.head.appendChild(s);
+    });
+    return xlsxPromise;
+  }
+
+  var Excel = {
+    exportSheet: async function (filename, sheetName, headers, rows) {
+      try {
+        var XLSX = await loadSheetJs();
+        var aoa = [headers].concat(rows.map(function (r) { return r.map(function (c) { return c === null || c === undefined ? "" : c; }); }));
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!cols"] = headers.map(function (h, idx) {
+          var maxLen = String(h).length;
+          rows.slice(0, 60).forEach(function (r) { maxLen = Math.max(maxLen, String(r[idx] || "").length); });
+          return { wch: Math.min(48, Math.max(12, maxLen + 3)) };
+        });
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, (sheetName || "Data").slice(0, 31));
+        XLSX.writeFile(wb, filename.endsWith(".xlsx") ? filename : (filename + ".xlsx"));
+        toast("File Excel (.xlsx) berhasil diunduh.", "success");
+      } catch (e) {
+        // Fallback CSV UTF-8 BOM jika offline
+        var csvLines = [headers].concat(rows).map(function (r) {
+          return r.map(function (cell) {
+            var s = String(cell === null || cell === undefined ? "" : cell).replace(/"/g, '""');
+            return '"' + s + '"';
+          }).join(",");
+        });
+        var blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename.replace(/\.xlsx$/i, "") + ".csv";
+        a.click();
+        toast("Offline fallback: file CSV berhasil diunduh.", "warning");
+      }
+    },
+    parseFile: async function (file) {
+      if (!file) throw new Error("Pilih file Excel (.xlsx/.xls) atau CSV terlebih dahulu.");
+      var XLSX = await loadSheetJs();
+      var buf = await file.arrayBuffer();
+      var wb = XLSX.read(buf, { type: "array" });
+      var firstSheet = wb.Sheets[wb.SheetNames[0]];
+      return XLSX.utils.sheet_to_json(firstSheet, { defval: "", raw: false });
+    }
+  };
+
+  // Word (.doc) Offline Export Engine — Arial Narrow 12pt MSO HTML
+  var Word = {
+    fetchEmbeddedImages: async function (urls) {
+      var uniq = [];
+      (urls || []).forEach(function (u) {
+        var s = String(u || "").trim();
+        if (s && s !== CONFIG.BRANDING_DISABLED && uniq.indexOf(s) < 0) uniq.push(s);
+      });
+      if (uniq.length === 0) return {};
+      try {
+        var res = await apiCall("getImagesAsDataUri", { urls: uniq }, { silent: true, timeoutMs: 45000 });
+        return (res && res.images) || {};
+      } catch (e) {
+        return {};
+      }
+    },
+    downloadDoc: function (filename, bodyHtml, opts) {
+      opts = opts || {};
+      var landscape = Boolean(opts.landscape);
+      var pageSize = landscape ? "29.7cm 21.0cm" : "21.0cm 29.7cm";
+      var orientation = landscape ? "landscape" : "portrait";
+      var doc =
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="utf-8"><title>' + escapeHtml(opts.title || filename) + '</title>' +
+        '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
+        '<style>' +
+          '@page WordSection1 { size: ' + pageSize + '; mso-page-orientation: ' + orientation + '; margin: 1.4cm 1.5cm 1.4cm 1.5cm; }' +
+          'div.WordSection1 { page: WordSection1; }' +
+          'body { font-family: "Arial Narrow", Arial, sans-serif; font-size: 12pt; color: #000000; line-height: 1.35; }' +
+          'h1,h2,h3 { font-family: "Arial Narrow", Arial, sans-serif; margin: 6pt 0 4pt; }' +
+          'table { border-collapse: collapse; width: 100%; font-family: "Arial Narrow", Arial, sans-serif; font-size: 11pt; }' +
+          'th, td { border: 1px solid #000000; padding: 4pt 5pt; vertical-align: top; }' +
+          'th { background: #e6eef5; font-weight: bold; text-align: center; }' +
+          'table.no-border, table.no-border td, table.no-border th { border: none !important; }' +
+          '.page-break { page-break-before: always; }' +
+          '.kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 6pt; margin-bottom: 10pt; }' +
+        '</style></head>' +
+        '<body><div class="WordSection1">' + bodyHtml + '</div></body></html>';
+
+      var blob = new Blob(["\uFEFF" + doc], { type: "application/msword;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename.endsWith(".doc") ? filename : (filename + ".doc");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      toast("Dokumen Microsoft Word (.doc) berhasil diunduh.", "success");
+    }
+  };
+
+  // TeacherShell (Sidebar + Topbar + Auth Guard)
+  var TeacherShell = {
+    mount: async function (opts) {
+      opts = opts || {};
+      var token = Auth.getToken();
+      if (!token) {
+        window.location.href = "login.html";
+        return null;
+      }
+
+      var meData;
+      try {
+        meData = await apiCall("me", {});
+        Auth.setSession(token, meData.user, meData.systemSettings);
+      } catch (err) {
+        if (err.isGasAuthIssue) return null;
+        Auth.clearTeacher();
+        window.location.href = "login.html";
+        return null;
+      }
+
+      var user = meData.user;
+      var school = meData.systemSettings || {};
+      if (opts.requireAdmin && user.role !== "ADMIN") {
+        toast("Akses khusus Administrator Sekolah.", "error");
+        window.location.href = "dashboard.html";
+        return null;
+      }
+
+      var activePage = opts.activePage || "";
+      var isAdmin = user.role === "ADMIN";
+      var groups = [
+        {
+          id: "pkl",
+          label: "Manajemen PKL",
+          items: [
+            { id: "students", href: "students.html", ico: "🎓", label: "Murid & Penempatan" },
+            { id: "dudi", href: "dudi.html", ico: "🏢", label: "Mitra DUDI & Portal" },
+            { id: "rubrics", href: "rubrics.html", ico: "📋", label: "Rubrik TP & 28 Preset" },
+            { id: "modules", href: "modules.html", ico: "📘", label: "Modul Ajar 6 Bulan" },
+            { id: "portals", href: "portals.html", ico: "🔑", label: "Akses Portal & Kartu" }
+          ]
+        },
+        {
+          id: "settings",
+          label: "Pengaturan & Panduan",
+          items: [
+            { id: "settings", href: "settings.html", ico: "⚖️", label: "Konfigurasi KKM" },
+            { id: "profile", href: "profile.html", ico: "✍️", label: "Profil & Tanda Tangan" },
+            { id: "guide", href: "guide.html", ico: "📖", label: "Panduan Pengguna" }
+          ]
+        }
+      ];
+
+      if (isAdmin) {
+        groups.push({
+          id: "admin",
+          label: "Administrasi Sekolah",
+          items: [
+            { id: "admin", href: "admin.html", ico: "🛡️", label: "Panel Admin & Audit" },
+            { id: "admin-portals", href: "admin-portals.html", ico: "🗂️", label: "Direktori Portal Sekolah" },
+            { id: "admin-ai", href: "admin-ai.html", ico: "✨", label: "Kunci API AI (Gemini)" },
+            { id: "admin-system", href: "admin-system.html", ico: "⚙️", label: "Pengaturan Sistem & Reset" }
+          ]
+        });
+        groups.push({
+          id: "master",
+          label: "Master Database",
+          items: [
+            { id: "db-students", href: "db-students.html", ico: "📚", label: "Master Data Murid" },
+            { id: "db-teachers", href: "db-teachers.html", ico: "👩‍🏫", label: "Master Data Guru" },
+            { id: "db-dudi", href: "db-dudi.html", ico: "🏭", label: "Master Data DUDI" }
+          ]
+        });
+      }
+
+      // Mutual-exclusion accordion: buka hanya grup yang berisi halaman aktif
+      var openGroupId = "pkl";
+      groups.forEach(function (g) {
+        if (g.items.some(function (it) { return it.id === activePage; })) openGroupId = g.id;
+      });
+
+      var initials = (user.name || "U").split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
+      var avatarHtml = user.avatarUrl
+        ? renderDriveImg(user.avatarUrl, { size: "w200", alt: user.name })
+        : escapeHtml(initials);
+
+      var roleLabel = isAdmin ? "Administrator Sekolah" : "Guru Pembimbing";
+
+      var navHtml = '<a class="nav-link ' + (activePage === "dashboard" ? "active" : "") + '" href="dashboard.html"><span class="nav-ico">📊</span><span>Dashboard</span></a>';
+      groups.forEach(function (g) {
+        var collapsed = g.id !== openGroupId ? "collapsed" : "";
+        navHtml += '<div class="nav-group ' + collapsed + '" data-group-id="' + g.id + '">' +
+          '<button type="button" class="nav-group-btn"><span>' + escapeHtml(g.label) + '</span><span class="nav-group-arrow">▼</span></button>' +
+          '<div class="nav-group-items">' +
+            g.items.map(function (it) {
+              return '<a class="nav-link ' + (activePage === it.id ? "active" : "") + '" href="' + it.href + '"><span class="nav-ico">' + it.ico + '</span><span>' + escapeHtml(it.label) + '</span></a>';
+            }).join("") +
+          '</div></div>';
+      });
+
+      var root = document.getElementById("app-root");
+      root.innerHTML =
+        '<div class="app-shell">' +
+          '<div class="sidebar-backdrop" id="sb-backdrop"></div>' +
+          '<aside class="app-sidebar" id="app-sidebar">' +
+            '<div class="sidebar-brand">' +
+              '<div class="sidebar-brand-logo">' + renderBrandLogo(school.logoUrl, 34) + '</div>' +
+              '<div style="min-width:0">' +
+                '<div class="sidebar-brand-title truncate">SIM-Nilai PKL SMK</div>' +
+                '<div class="sidebar-brand-sub truncate">' + escapeHtml(school.schoolName || CONFIG.DEFAULT_SCHOOL_NAME) + '</div>' +
+              '</div>' +
+            '</div>' +
+            /* INVARIAN Catatan.md: Kartu profil sidebar HANYA menampilkan role badge + nama */
+            '<div class="sidebar-profile">' +
+              '<div class="sidebar-avatar">' + avatarHtml + '</div>' +
+              '<div style="min-width:0">' +
+                '<div><span class="badge ' + (isAdmin ? 'badge-amber' : 'badge-teal') + '" style="font-size:10px;padding:2px 7px">' + roleLabel + '</span></div>' +
+                '<div class="font-bold text-sm truncate" style="color:#fff;margin-top:2px">' + escapeHtml(user.name) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<nav class="sidebar-nav">' + navHtml + '</nav>' +
+            '<div class="sidebar-footer">' +
+              '<a href="index.html" class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;justify-content:flex-start">🏠 Halaman Beranda</a>' +
+              '<button type="button" id="btn-logout-sidebar" class="btn btn-sm" style="background:rgba(225,29,72,0.85);color:#fff;justify-content:flex-start">🚪 Keluar Akun</button>' +
+            '</div>' +
+          '</aside>' +
+          '<div class="app-main">' +
+            '<header class="mobile-topbar">' +
+              '<button type="button" id="btn-mobile-menu" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff">☰ Menu</button>' +
+              '<strong style="font-size:14px">' + escapeHtml(opts.title || "SIM-Nilai PKL SMK") + '</strong>' +
+              '<a href="profile.html" style="color:#fff;font-size:12px;font-weight:700">' + escapeHtml(user.name.split(" ")[0]) + '</a>' +
+            '</header>' +
+            '<main class="page-container" id="page-content"><div class="loading-box"><div class="spinner"></div><div>Memuat data dari Google Spreadsheet...</div></div></main>' +
+          '</div>' +
+        '</div>';
+
+      // Mutual-exclusion accordion behavior
+      var navGroups = root.querySelectorAll(".nav-group");
+      navGroups.forEach(function (grp) {
+        grp.querySelector(".nav-group-btn").onclick = function () {
+          var willOpen = grp.classList.contains("collapsed");
+          navGroups.forEach(function (other) { other.classList.add("collapsed"); });
+          if (willOpen) grp.classList.remove("collapsed");
+        };
+      });
+
+      var sb = document.getElementById("app-sidebar");
+      var bd = document.getElementById("sb-backdrop");
+      document.getElementById("btn-mobile-menu").onclick = function () { sb.classList.toggle("open"); bd.classList.toggle("open"); };
+      bd.onclick = function () { sb.classList.remove("open"); bd.classList.remove("open"); };
+      document.getElementById("btn-logout-sidebar").onclick = async function () {
+        var ok = await confirmDialog("Keluar Akun", "Akhiri sesi login Anda di perangkat ini?", "Ya, Keluar", true);
+        if (!ok) return;
+        Auth.clearTeacher();
+        window.location.href = "login.html";
+      };
+
+      return {
+        user: user,
+        school: school,
+        config: meData.config,
+        contentEl: document.getElementById("page-content")
+      };
+    }
+  };
+
+  function severityBadge(sev, text) {
+    var map = { emerald: "badge-emerald", teal: "badge-teal", amber: "badge-amber", red: "badge-red", slate: "badge-slate" };
+    return '<span class="badge ' + (map[sev] || "badge-slate") + '">' + escapeHtml(text) + '</span>';
+  }
+
+  global.SIM = {
+    CONFIG: CONFIG,
+    Auth: Auth,
+    apiCall: apiCall,
+    getWebAppUrl: getWebAppUrl,
+    setWebAppUrl: setWebAppUrl,
+    isValidGasExecUrl: isValidGasExecUrl,
+    openGasConfigModal: openGasConfigModal,
+    toast: toast,
+    openModal: openModal,
+    closeModal: closeModal,
+    confirmDialog: confirmDialog,
+    escapeHtml: escapeHtml,
+    getQueryParam: getQueryParam,
+    extractDriveId: extractDriveId,
+    buildImageCandidates: buildImageCandidates,
+    renderDriveImg: renderDriveImg,
+    renderBrandLogo: renderBrandLogo,
+    renderPrintLetterhead: renderPrintLetterhead,
+    compressImageFileToDataUri: compressImageFileToDataUri,
+    fileToDataUri: fileToDataUri,
+    createSignaturePad: createSignaturePad,
+    formatDateId: formatDateId,
+    formatDateTimeId: formatDateTimeId,
+    todayLocalIso: todayLocalIso,
+    buildPortalAbsoluteUrl: buildPortalAbsoluteUrl,
+    buildWhatsAppUrl: buildWhatsAppUrl,
+    copyToClipboard: copyToClipboard,
+    Excel: Excel,
+    Word: Word,
+    TeacherShell: TeacherShell,
+    severityBadge: severityBadge
+  };
+})(window);
+
+  </script>
+  <script>
+/* Halaman Pengaturan Sistem, Branding Drive, Koneksi GAS & Reset Aman — admin-system.html */
+(async function () {
+  var shell = await SIM.TeacherShell.mount({ activePage: "admin-system", title: "Pengaturan Sistem & Reset", requireAdmin: true });
+  if (!shell) return;
+
+  var state = { data: null, resetPrev: null, pendingLogoDataUri: null, pendingKopDataUri: null };
+
+  async function load() {
+    shell.contentEl.innerHTML = '<div class="loading-box"><div class="spinner"></div><div>Memuat pengaturan sistem sekolah...</div></div>';
+    try {
+      var res = await Promise.all([
+        SIM.apiCall("adminGetSystemSettings", {}),
+        SIM.apiCall("adminGetResetPreview", {})
+      ]);
+      state.data = res[0];
+      state.resetPrev = res[1];
+      state.pendingLogoDataUri = null;
+      state.pendingKopDataUri = null;
+      render();
+    } catch (e) {
+      shell.contentEl.innerHTML = '<div class="alert alert-danger">' + SIM.escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  function render() {
+    var s = state.data.settings;
+    var def = state.data.defaults;
+    var rp = state.resetPrev;
+
+    shell.contentEl.innerHTML =
+      '<div class="card-header"><div><h1 class="text-2xl">Pengaturan Sistem, Branding &amp; Reset Aman</h1><div class="text-sm text-muted">Atur identitas sekolah, Logo &amp; Kop Surat Google Drive, kebijakan Portal Murid, koneksi Google Apps Script, serta Reset Data Sekolah.</div></div></div>' +
+
+      '<form id="sys-form">' +
+        '<div class="grid grid-2 mb-4">' +
+          '<div class="card">' +
+            '<h2 class="text-lg mb-3">1. Identitas &amp; Kepala Sekolah</h2>' +
+            '<div class="field-group"><label class="field-label">Nama Sekolah *</label><input type="text" id="sy-name" required value="' + SIM.escapeHtml(s.schoolName) + '"></div>' +
+            '<div class="field-group"><label class="field-label">Alamat Lengkap Sekolah</label><textarea id="sy-addr" rows="2">' + SIM.escapeHtml(s.schoolAddress) + '</textarea></div>' +
+            '<div class="grid grid-2">' +
+              '<div class="field-group"><label class="field-label">Kota / Kabupaten (Titimangsa)</label><input type="text" id="sy-city" value="' + SIM.escapeHtml(s.cityName) + '"></div>' +
+              '<div class="field-group"><label class="field-label">Tahun Ajaran Aktif</label><input type="text" id="sy-ay" value="' + SIM.escapeHtml(s.academicYear) + '"></div>' +
+            '</div>' +
+            '<div class="grid grid-2">' +
+              '<div class="field-group"><label class="field-label">Nama Kepala Sekolah</label><input type="text" id="sy-hm" value="' + SIM.escapeHtml(s.headmasterName) + '"></div>' +
+              '<div class="field-group"><label class="field-label">NIP Kepala Sekolah</label><input type="text" id="sy-hmnip" value="' + SIM.escapeHtml(s.headmasterNip) + '"></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<h2 class="text-lg mb-3">2. Kebijakan Portal, Audit &amp; Hosting</h2>' +
+            '<div class="field-group"><label class="field-label">Domain Hosting Frontend Portal (GitHub Pages / G-Sites)</label><input type="url" id="sy-pbase" placeholder="https://username.github.io/sim-nilai-pkl" value="' + SIM.escapeHtml(s.portalBaseUrl) + '"><div class="field-hint">Dipakai otomatis saat mencetak Kartu Login &amp; mengirim tautan WhatsApp.</div></div>' +
+            '<div class="field-group"><label class="field-label">Maksimum Log Audit Disimpan (10–500)</label><input type="number" id="sy-audit" min="10" max="500" value="' + s.auditLogMaxCount + '"></div>' +
+            '<div class="field-group">' +
+              '<label class="flex items-center gap-2 text-sm font-bold mb-2" style="cursor:pointer"><input type="checkbox" id="sy-pen" ' + (s.studentPortalEnabled ? "checked" : "") + ' style="width:auto"> Aktifkan Portal Murid (Login NIS + PIN)</label>' +
+              '<label class="flex items-center gap-2 text-sm font-bold" style="cursor:pointer"><input type="checkbox" id="sy-pinter" ' + (s.studentPortalShowInterimScore ? "checked" : "") + ' style="width:auto"> Izinkan Murid melihat nilai sementara sebelum rapor difinalisasi</label>' +
+            '</div>' +
+            '<div class="p-3" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px">' +
+              '<div class="text-xs font-bold mb-1" style="color:#075985">Infrastruktur Google Workspace Terhubung</div>' +
+              '<div class="text-xs text-muted">Spreadsheet ID: <code class="font-mono">' + SIM.escapeHtml(def.spreadsheetId) + '</code></div>' +
+              '<div class="text-xs text-muted">Folder Upload Drive: <code class="font-mono">' + SIM.escapeHtml(def.uploadFolderId) + '</code></div>' +
+              '<div class="mt-2 flex flex-wrap gap-2">' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btn-cfg-gas-sys">⚙️ Ubah / Uji URL /exec Apps Script</button>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btn-seed-demo">🌱 Muat Data Contoh (Jika DB Kosong)</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card mb-4">' +
+          '<h2 class="text-lg mb-3">3. Logo &amp; Kop Surat Resmi (Google Drive / Upload Langsung)</h2>' +
+          '<div class="grid grid-2">' +
+            '<div>' +
+              '<div class="field-group"><label class="field-label">URL Logo Sekolah (Link Google Drive / HTTPS / NONE)</label><input type="text" id="sy-logo" value="' + SIM.escapeHtml(s.logoUrl) + '"></div>' +
+              '<div class="flex flex-wrap gap-2 mb-3">' +
+                '<label class="btn btn-outline btn-xs" style="cursor:pointer">📤 Unggah Logo ke Drive<input type="file" id="up-logo" accept="image/png,image/jpeg,image/webp" style="display:none"></label>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="rst-logo">↺ Default Sekolah</button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" id="off-logo">Nonaktifkan</button>' +
+              '</div>' +
+              '<div id="prev-logo" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;display:inline-flex;background:#fff">' + SIM.renderBrandLogo(s.logoUrl, 56) + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="field-group"><label class="field-label">URL Kop Surat Resmi (Link Google Drive / HTTPS / NONE)</label><input type="text" id="sy-kop" value="' + SIM.escapeHtml(s.letterheadUrl) + '"></div>' +
+              '<div class="flex flex-wrap gap-2 mb-3">' +
+                '<label class="btn btn-outline btn-xs" style="cursor:pointer">📤 Unggah Kop ke Drive<input type="file" id="up-kop" accept="image/png,image/jpeg,image/webp" style="display:none"></label>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="rst-kop">↺ Default Sekolah</button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" id="off-kop">Gunakan Teks Saja</button>' +
+              '</div>' +
+              '<div id="prev-kop" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff">' + SIM.renderPrintLetterhead(s) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mt-4"><button type="submit" class="btn btn-primary btn-lg" id="btn-save-sys">💾 Simpan Seluruh Pengaturan Sistem</button></div>' +
+        '</div>' +
+      '</form>' +
+
+      '<div class="card" style="border:2px solid #fda4af;background:#fff1f2">' +
+        '<h2 class="text-lg mb-2" style="color:#9f1239">⚠️ Zona Bahaya: Reset Data Sekolah (Ganti Tahun Ajaran)</h2>' +
+        '<p class="text-sm" style="color:#881337;margin:0 0 12px">Menghapus seluruh data operasional PKL (Murid, DUDI, Penempatan, Rubrik, Nilai, Modul, Logbook, Tugas, Akun Guru Non-Admin). <strong>Akun Administrator (' + rp.willPreserve.adminAccounts.length + '), Konfigurasi KKM Admin, &amp; Pengaturan Sistem (Logo/Kop/AI) SELALU DIPERTAHANKAN UTUH.</strong></p>' +
+        '<div class="flex flex-wrap gap-2 mb-3 text-xs">' +
+          '<span class="badge badge-red">Guru Non-Admin: ' + rp.willDelete.teachersNonAdmin + '</span>' +
+          '<span class="badge badge-red">Murid: ' + rp.willDelete.students + '</span>' +
+          '<span class="badge badge-red">DUDI: ' + rp.willDelete.dudis + '</span>' +
+          '<span class="badge badge-red">Penilaian: ' + rp.willDelete.assessments + '</span>' +
+          '<span class="badge badge-red">Modul: ' + rp.willDelete.teachingModules + '</span>' +
+          '<span class="badge badge-amber">Master DB: ' + rp.willDelete.masterStudents + ' murid / ' + rp.willDelete.masterDudis + ' DUDI</span>' +
+        '</div>' +
+        '<button type="button" class="btn btn-danger" id="btn-open-reset">🗑 Jalankan Reset Data Sekolah Aman...</button>' +
+      '</div>';
+
+    document.getElementById("btn-cfg-gas-sys").onclick = function () { SIM.openGasConfigModal(); };
+    document.getElementById("btn-seed-demo").onclick = async function () {
+      var ok = await SIM.confirmDialog("Muat Data Contoh 2026", "Mengisi data referensi awal (1 Guru, 3 DUDI, 3 Murid TRS, Rubrik Farmasi & TSM, 1 Modul Ajar) bila database masih kosong?", "Muat Sekarang");
+      if (!ok) return;
+      try {
+        var r = await SIM.apiCall("adminSeedDemoData", {});
+        if (r.skipped) SIM.toast(r.reason, "warning", 6000);
+        else { SIM.toast("Data contoh berhasil dimuat ke Google Spreadsheet!", "success"); load(); }
+      } catch (e) { SIM.toast(e.message, "error"); }
+    };
+
+    document.getElementById("rst-logo").onclick = function () { state.pendingLogoDataUri = null; document.getElementById("sy-logo").value = def.logoUrl; document.getElementById("prev-logo").innerHTML = SIM.renderBrandLogo(def.logoUrl, 56); };
+    document.getElementById("off-logo").onclick = function () { state.pendingLogoDataUri = null; document.getElementById("sy-logo").value = "NONE"; document.getElementById("prev-logo").innerHTML = SIM.renderBrandLogo("NONE", 56); };
+    document.getElementById("rst-kop").onclick = function () { state.pendingKopDataUri = null; document.getElementById("sy-kop").value = def.letterheadUrl; document.getElementById("prev-kop").innerHTML = SIM.renderPrintLetterhead({ letterheadUrl: def.letterheadUrl, schoolName: s.schoolName }); };
+    document.getElementById("off-kop").onclick = function () { state.pendingKopDataUri = null; document.getElementById("sy-kop").value = "NONE"; document.getElementById("prev-kop").innerHTML = SIM.renderPrintLetterhead({ letterheadUrl: "NONE", schoolName: document.getElementById("sy-name").value, schoolAddress: document.getElementById("sy-addr").value }); };
+
+    document.getElementById("up-logo").onchange = async function (ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      try {
+        state.pendingLogoDataUri = await SIM.compressImageFileToDataUri(f, 512, 512, 0.9);
+        document.getElementById("prev-logo").innerHTML = '<img src="' + state.pendingLogoDataUri + '" style="width:56px;height:56px;object-fit:contain">';
+        SIM.toast("Logo siap diunggah ke Google Drive saat Simpan.", "info");
+      } catch (e) { SIM.toast(e.message, "error"); }
+    };
+    document.getElementById("up-kop").onchange = async function (ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      try {
+        state.pendingKopDataUri = await SIM.compressImageFileToDataUri(f, 1600, 500, 0.9);
+        document.getElementById("prev-kop").innerHTML = '<div class="doc-kop"><img src="' + state.pendingKopDataUri + '"></div>';
+        SIM.toast("Kop Surat siap diunggah ke Google Drive saat Simpan.", "info");
+      } catch (e) { SIM.toast(e.message, "error"); }
+    };
+
+    document.getElementById("sys-form").onsubmit = async function (ev) {
+      ev.preventDefault();
+      var btn = document.getElementById("btn-save-sys"); btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        var r = await SIM.apiCall("adminUpdateSystemSettings", {
+          schoolName: document.getElementById("sy-name").value.trim(),
+          schoolAddress: document.getElementById("sy-addr").value.trim(),
+          cityName: document.getElementById("sy-city").value.trim(),
+          academicYear: document.getElementById("sy-ay").value.trim(),
+          headmasterName: document.getElementById("sy-hm").value.trim(),
+          headmasterNip: document.getElementById("sy-hmnip").value.trim(),
+          portalBaseUrl: document.getElementById("sy-pbase").value.trim(),
+          auditLogMaxCount: Number(document.getElementById("sy-audit").value) || 50,
+          studentPortalEnabled: document.getElementById("sy-pen").checked,
+          studentPortalShowInterimScore: document.getElementById("sy-pinter").checked,
+          logoUrl: state.pendingLogoDataUri || document.getElementById("sy-logo").value.trim(),
+          letterheadUrl: state.pendingKopDataUri || document.getElementById("sy-kop").value.trim()
+        });
+        SIM.Auth.setSession(null, null, r.settings);
+        SIM.toast("Pengaturan sistem & branding berhasil diperbarui!", "success");
+        load();
+      } catch (e) { SIM.toast(e.message, "error"); btn.disabled = false; btn.textContent = "💾 Simpan Seluruh Pengaturan Sistem"; }
+    };
+
+    document.getElementById("btn-open-reset").onclick = function () {
+      SIM.openModal({
+        title: "Konfirmasi 2-Langkah Reset Data Sekolah",
+        bodyHtml:
+          '<div class="alert alert-danger mb-3">Tindakan ini tidak dapat dibatalkan! Akun Admin &amp; Pengaturan Sistem tetap aman.</div>' +
+          '<label class="flex items-center gap-2 text-sm font-bold mb-3"><input type="checkbox" id="rst-inc-m" checked style="width:auto"> Ikut bersihkan Master Database (Master Murid/Guru/DUDI)</label>' +
+          '<div class="field-group"><label class="field-label">Kata Sandi Login Admin *</label><input type="password" id="rst-pw" required></div>' +
+          '<div class="field-group"><label class="field-label">Ketik persis frasa: <code>HAPUS DATA</code> *</label><input type="text" id="rst-phrase" placeholder="HAPUS DATA"></div>',
+        footerHtml: '<button type="button" class="btn btn-outline" data-modal-close="1">Batal</button><button type="button" class="btn btn-danger" id="btn-exec-rst">Eksekusi Reset Permanen</button>',
+        onMount: function (m) {
+          m.querySelector("#btn-exec-rst").onclick = async function () {
+            var b = this; b.disabled = true;
+            try {
+              await SIM.apiCall("adminExecuteSchoolReset", {
+                adminPassword: m.querySelector("#rst-pw").value,
+                confirmPhrase: m.querySelector("#rst-phrase").value.trim(),
+                includeMasterDatabase: m.querySelector("#rst-inc-m").checked
+              });
+              SIM.toast("Reset Data Sekolah berhasil dijalankan. Akun Admin & pengaturan tetap utuh.", "success", 6000);
+              m.remove(); load();
+            } catch (e) { SIM.toast(e.message, "error"); b.disabled = false; }
+          };
+        }
+      });
+    };
+  }
+
+  load();
+})();
+
+  </script>
+</body>
+</html>

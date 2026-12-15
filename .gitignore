@@ -1,0 +1,13 @@
+# Jangan unggah folder referensi lokal, database SQLite, dependensi, atau kredensial rahasia ke GitHub publik
+referensi/
+node_modules/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.*
+.clasprc.json
+*.log
+.DS_Store
+Thumbs.db
