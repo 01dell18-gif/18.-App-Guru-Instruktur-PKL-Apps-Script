@@ -656,6 +656,17 @@ function handleAdminTestAiSettings_(payload, auth) {
   return res;
 }
 
+function handleAdminDiscoverAiModels_(payload, auth) {
+  var admin = requireAdmin_(auth.token);
+  if (!isAiGateUnlocked_(admin, auth.aiGateToken)) {
+    throw makeHttpError_(423, "Menu Kunci API AI terkunci.");
+  }
+  var cfg = getEffectiveAiConfig_();
+  var keyToCheck = strTrim_(payload && payload.apiKey) || cfg.apiKey;
+  if (!keyToCheck) throw makeHttpError_(400, "API Key Gemini belum diisi.");
+  return fetchCompatibleGeminiModels_(keyToCheck);
+}
+
 // ============================================================================
 // MASTER DATABASE SEKOLAH (ADMIN & KLAIM GURU)
 // ============================================================================

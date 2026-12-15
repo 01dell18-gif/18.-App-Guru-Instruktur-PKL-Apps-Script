@@ -275,6 +275,8 @@ function dispatchAction_(action, payload, auth) {
       return handleAdminUpdateAiSettings_(payload, auth);
     case "adminTestAiSettings":
       return handleAdminTestAiSettings_(payload, auth);
+    case "adminDiscoverAiModels":
+      return handleAdminDiscoverAiModels_(payload, auth);
 
     // --- Master Database & Teacher Claim ---
     case "adminListMasterStudents":

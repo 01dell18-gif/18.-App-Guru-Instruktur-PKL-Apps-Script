@@ -69,7 +69,7 @@
               : '<strong>Belum ada API Key Gemini.</strong> Dapatkan kunci gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio ↗</a>.') +
           '</div></div>' +
           '<div class="field-group"><label class="field-label">Google Gemini API Key Baru (Kosongkan jika hanya mengganti model)</label><input type="password" id="ai-key" placeholder="Tempel Google Gemini API Key dari Google AI Studio..."></div>' +
-          '<div class="field-group"><label class="field-label">Model Gemini Aktif (' + models.length + ' model terdeteksi)</label>' +
+          '<div class="field-group"><label class="field-label" id="ai-model-label">Model Gemini Aktif (' + models.length + ' model terdeteksi)</label>' +
             '<select id="ai-model">' + models.map(function (m) {
               return '<option value="' + SIM.escapeHtml(m.id) + '" ' + (m.id === data.model ? "selected" : "") + '>' + SIM.escapeHtml(m.id) + (m.displayName && m.displayName !== m.id ? " — " + SIM.escapeHtml(m.displayName) : "") + '</option>';
             }).join("") + '</select></div>' +
@@ -96,6 +96,42 @@
         '</div>' +
       '</div>';
 
+    function updateModelsDropdown(newModels, preferModel) {
+      if (!Array.isArray(newModels) || newModels.length === 0) return;
+      var sel = document.getElementById("ai-model");
+      var lbl = document.getElementById("ai-model-label");
+      var chosen = preferModel || sel.value;
+      if (!newModels.some(function (m) { return m.id === chosen; })) {
+        chosen = newModels[0].id;
+      }
+      sel.innerHTML = newModels.map(function (m) {
+        return '<option value="' + SIM.escapeHtml(m.id) + '" ' + (m.id === chosen ? "selected" : "") + '>' + SIM.escapeHtml(m.id) + (m.displayName && m.displayName !== m.id ? " — " + SIM.escapeHtml(m.displayName) : "") + '</option>';
+      }).join("");
+      if (lbl) lbl.textContent = "Model Gemini Aktif (" + newModels.length + " model terdeteksi)";
+    }
+
+    var discoverTimer = null;
+    var aiKeyInput = document.getElementById("ai-key");
+    aiKeyInput.addEventListener("input", function () {
+      var val = aiKeyInput.value.trim();
+      clearTimeout(discoverTimer);
+      if (val.length < 20) return;
+      discoverTimer = setTimeout(async function () {
+        var lbl = document.getElementById("ai-model-label");
+        if (lbl) lbl.textContent = "Model Gemini Aktif (mengambil daftar model dari API Key...)";
+        try {
+          var dr = await SIM.apiCall("adminDiscoverAiModels", { apiKey: val }, { silent: true });
+          if (dr && dr.ok && Array.isArray(dr.models) && dr.models.length > 0) {
+            updateModelsDropdown(dr.models);
+          } else if (lbl) {
+            lbl.textContent = "Model Gemini Aktif (" + document.getElementById("ai-model").options.length + " model)";
+          }
+        } catch (e) {
+          if (lbl) lbl.textContent = "Model Gemini Aktif (" + document.getElementById("ai-model").options.length + " model)";
+        }
+      }, 450);
+    });
+
     document.getElementById("btn-lock-ai").onclick = function () { SIM.Auth.setAiGateToken(""); load(); };
 
     document.getElementById("btn-save-ai").onclick = async function () {
@@ -120,6 +156,9 @@
           model: document.getElementById("ai-model").value,
           autoSelectForKey: true
         }, { timeoutMs: 45000 });
+        if (r.models && r.models.length > 0) {
+          updateModelsDropdown(r.models, r.model);
+        }
         if (r.ok) {
           out.innerHTML = '<div class="alert alert-success"><div><strong>TERHUBUNG (' + r.latencyMs + ' ms) · Model: ' + SIM.escapeHtml(r.model) + '</strong><br>' + SIM.escapeHtml(r.replyPreview) + (r.autoSelectReason ? '<br><em>' + SIM.escapeHtml(r.autoSelectReason) + '</em>' : '') + '</div></div>';
           SIM.toast("Koneksi Google Gemini aktif!", "success");

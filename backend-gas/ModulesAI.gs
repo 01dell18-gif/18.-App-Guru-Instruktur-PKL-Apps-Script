@@ -5,12 +5,16 @@
  */
 
 var FALLBACK_GEMINI_MODELS_ = [
+  { id: "gemini-2.5-flash", displayName: "Gemini 2.5 Flash", description: "Cepat, stabil & hemat kuota" },
+  { id: "gemini-2.5-flash-lite", displayName: "Gemini 2.5 Flash Lite", description: "Super cepat & ringan" },
+  { id: "gemini-2.5-pro", displayName: "Gemini 2.5 Pro", description: "Analisis mendalam" },
   { id: "gemini-3-flash-preview", displayName: "Gemini 3 Flash Preview", description: "Cepat (~1-2 dtk) & seimbang - direkomendasikan" },
   { id: "gemini-3.5-flash-lite", displayName: "Gemini 3.5 Flash Lite", description: "Cepat & hemat kuota" },
   { id: "gemini-3.5-flash", displayName: "Gemini 3.5 Flash", description: "Deep thinking" },
   { id: "gemini-3.1-pro-preview", displayName: "Gemini 3.1 Pro Preview", description: "Analisis mendalam" },
   { id: "gemini-flash-latest", displayName: "Gemini Flash Latest", description: "Alias flash terbaru" },
-  { id: "gemini-pro-latest", displayName: "Gemini Pro Latest", description: "Alias pro terbaru" }
+  { id: "gemini-pro-latest", displayName: "Gemini Pro Latest", description: "Alias pro terbaru" },
+  { id: "gemini-2.0-flash", displayName: "Gemini 2.0 Flash", description: "Kompatibel luas" }
 ];
 
 function maskApiKey_(raw) {
@@ -66,7 +70,7 @@ function fetchCompatibleGeminiModels_(apiKey) {
       return { ok: false, models: [], error: redactSecret_(msg, key) };
     }
     var json = JSON.parse(text);
-    var excludeRe = /(tts|image|banana|transcribe|embedding|aqa|robotics|veo|imagen|audio|lyria|deep-research|computer-use|antigravity-preview|customtools|gemini-2\.5|gemini-2\.0|gemini-1\.)/i;
+    var excludeRe = /(tts|image|banana|transcribe|embedding|aqa|robotics|veo|imagen|audio|lyria|deep-research|computer-use|antigravity-preview|customtools)/i;
     var models = (json.models || [])
       .filter(function (m) {
         return m.name &&
@@ -84,12 +88,16 @@ function fetchCompatibleGeminiModels_(apiKey) {
       .sort(function (a, b) {
         function rank(id) {
           if (id === APP_CONFIG.DEFAULT_GEMINI_MODEL) return 0;
-          if (id === "gemini-3.5-flash-lite") return 1;
-          if (id === "gemini-3.5-flash") return 2;
-          if (id.indexOf("gemini-3") === 0) return 3;
-          if (id.indexOf("gemini-flash-latest") === 0) return 4;
-          if (id.indexOf("gemini-") === 0) return 5;
-          return 6;
+          if (id === "gemini-2.5-flash") return 1;
+          if (id === "gemini-2.5-flash-lite") return 2;
+          if (id === "gemini-3.5-flash-lite") return 3;
+          if (id === "gemini-3.5-flash") return 4;
+          if (id.indexOf("gemini-3") === 0) return 5;
+          if (id.indexOf("gemini-2.5") === 0) return 6;
+          if (id.indexOf("gemini-flash-latest") === 0) return 7;
+          if (id.indexOf("gemini-2.0") === 0) return 8;
+          if (id.indexOf("gemini-") === 0) return 9;
+          return 10;
         }
         var d = rank(a.id) - rank(b.id);
         return d !== 0 ? d : a.id.localeCompare(b.id);
